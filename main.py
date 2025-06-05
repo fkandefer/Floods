@@ -2,16 +2,24 @@ from flood_monitoring.data.imgw_client import ImgwClient
 from flood_monitoring.data.arcgis_client import ArcgisClient
 from flood_monitoring.data.config import ARC_GIS_URL, ARC_GIS_USERNAME, ARC_GIS_PASSWORD, LAYER_ID
 from arcgis.gis import GIS
+
+
 def main():
     imgw = ImgwClient()
     arcgis = ArcgisClient()
-
+    # Pobranie danych z IMGW
     features = imgw.fetch_data()
     print(f"Liczba pobranych rekordów: {len(features)}")
 
+    # Sprawdzenie, czy dane są dostępne do dodania
     if not features:
         print("Brak danych do dodania.")
         return
+    # Sprawdzenie, czy dane są poprawne
+    try:
+        arcgis.add_features(features)
+    except Exception as e:
+        print(f"Wyjątek przy dodawaniu danych: {e}")
 
     # try:
     #     delete_result = arcgis.clear_layer()
@@ -20,10 +28,6 @@ def main():
     #     print(f"Błąd podczas usuwania danych: {e}")
     #     return
 
-    try:
-        arcgis.add_features(features)
-    except Exception as e:
-        print(f"Wyjątek przy dodawaniu danych: {e}")
     # gis = GIS(ARC_GIS_URL, ARC_GIS_USERNAME, ARC_GIS_PASSWORD)
     # try:
     #     item = gis.content.get(LAYER_ID)
@@ -50,8 +54,6 @@ def main():
     # except Exception as e:
     #     print(f"Błąd podczas sprawdzania możliwości statystyk: {e}")
     #     return
-
-
 
 
 if __name__ == "__main__":
