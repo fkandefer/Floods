@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      CONFIG: ${{ secrets.CONF }}
+      CONF: ${{ secrets.CONF }}
 
     steps:
       - name: Checkout repo
@@ -22,8 +22,8 @@ jobs:
           python-version: '3.10'
       - name: Configuration
         run: |
-          echo "$CONFIG" > .env
-          echo "$CONFIG" | sed 's/^/export /' >> $GITHUB_ENV
+          echo "$CONF" > .env
+          echo "$CONF" | grep -v '^\s*$' | grep -v '^#' | sed 's/^/export /' >> $GITHUB_ENV
 
       - name: Install dependencies
         run: |
