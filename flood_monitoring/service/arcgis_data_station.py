@@ -69,11 +69,12 @@ class Stations:
 
 
     def get_measurements_by_station_code(self, kod_stacji: str):
-        """
-        Pobiera wszystkie pomiary dla konkretnego kod_stacji.
-        Zwraca listę słowników z atrybutami pomiarów.
-        """
-        where_clause = f"kod_stacji = '{kod_stacji}'"
+        if isinstance(kod_stacji, int):
+            where_clause = f"kod_stacji = {kod_stacji}"
+        else:
+            where_clause = f"kod_stacji = '{kod_stacji}'"
+
+        print(f"Query where clause for measurements: {where_clause}")
 
         try:
             result = self.layer.query(
@@ -92,9 +93,10 @@ class Stations:
             return []
 
 
+
     # Przykład użycia:
 if __name__ == "__main__":
     stations = Stations()
-    data = stations.get_unique_stations_for_local_date(datetime(2025, 6, 5))
+    data = stations.get_unique_stations_for_local_date(datetime(2025, 6, 11))
     for st in data:
         print(st)
