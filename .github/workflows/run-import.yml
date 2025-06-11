@@ -10,11 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      ARC_GIS_URL: ${{ secrets.ARC_GIS_URL }}
-      ARC_GIS_USERNAME: ${{ secrets.ARC_GIS_USERNAME }}
-      ARC_GIS_PASSWORD: ${{ secrets.ARC_GIS_PASSWORD }}
-      LAYER_ID: ${{ secrets.LAYER_ID }}
-      HYDRO_API_URL: ${{ secrets.HYDRO_API_URL }}
+      CONFIG: ${{ secrets.CONFIG }}
 
     steps:
       - name: Checkout repo
@@ -31,4 +27,4 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run script
-        run: python main.py
+        run: python main.py 
