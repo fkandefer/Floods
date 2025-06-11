@@ -3,14 +3,11 @@ name: Daily ArcGIS Import
 on:
   schedule:
     - cron: '0 6 * * *'  # codziennie o 06:00 UTC
-  workflow_dispatch:    # pozwala ręcznie odpalić
+  workflow_dispatch:      # możliwość ręcznego uruchomienia
 
 jobs:
   run-script:
     runs-on: ubuntu-latest
-
-    env:
-      CONF: ${{ secrets.CONF }}
 
     steps:
       - name: Checkout repo
@@ -20,10 +17,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
-      - name: Configuration
+
+      - name: Inject environment variables
         run: |
-          echo "$CONF" > .env
-          echo "$CONF" | grep -v '^\s*$' | grep -v '^#' | sed 's/^/export /' >> $GITHUB_ENV
+          echo "${{ secrets.CONF }}" > .env
+          grep -v '^#' .env | grep -v '^\s*$' >> $GITHUB_ENV
 
       - name: Install dependencies
         run: |
@@ -31,4 +29,4 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run script
-        run: python main.py 
+        run: python main.py
