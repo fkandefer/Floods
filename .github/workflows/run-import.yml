@@ -10,11 +10,11 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      ARC_GIS_URL: ${{ secrets.CONF.ARC_GIS_URL }}
-      ARC_GIS_USERNAME: ${{ secrets.CONF.ARC_GIS_USERNAME }}
-      ARC_GIS_PASSWORD: ${{ secrets.CONF.ARC_GIS_PASSWORD }}
-      LAYER_ID: ${{ secrets.CONF.LAYER_ID }}
-      HYDRO_API_URL: ${{ secrets.CONF.HYDRO_API_URL }}
+      ARC_GIS_URL: ${{ secrets.ARC_GIS_URL }}
+      ARC_GIS_USERNAME: ${{ secrets.ARC_GIS_USERNAME }}
+      ARC_GIS_PASSWORD: ${{ secrets.ARC_GIS_PASSWORD }}
+      LAYER_ID: ${{ secrets.LAYER_ID }}
+      HYDRO_API_URL: ${{ secrets.HYDRO_API_URL }}
 
     steps:
       - name: Checkout repo
