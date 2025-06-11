@@ -1,6 +1,6 @@
 from arcgis.gis import GIS
 from arcgis.features import FeatureLayer
-from flood_monitoring.data.config import ARC_GIS_URL, ARC_GIS_USERNAME, ARC_GIS_PASSWORD, LAYER_ID
+from flood_monitoring.data.config import ARC_GIS_URL, READ_ONLY_LAYER_ID
 from datetime import datetime, time, timezone
 
 
@@ -10,7 +10,7 @@ class Stations:
     """
 
     def __init__(self):
-        self.gis = GIS(ARC_GIS_URL, ARC_GIS_USERNAME, ARC_GIS_PASSWORD)
+        self.gis = GIS(ARC_GIS_URL, anonymous=True)
         self.layer = self._get_layer()
 
     def _get_layer(self) -> FeatureLayer:
@@ -18,9 +18,9 @@ class Stations:
         Get the feature layer by ID.
         """
         try:
-            item = self.gis.content.get(LAYER_ID)
+            item = self.gis.content.get(READ_ONLY_LAYER_ID)
             if not item:
-                raise Exception(f"No layer found for ID: {LAYER_ID}")
+                raise Exception(f"No layer found for ID: {READ_ONLY_LAYER_ID}")
             layer = item.layers[0]
             return layer
         except Exception as e:
@@ -66,12 +66,7 @@ class Stations:
             print(f"Query failed: {e}")
             return []
 
-    # Przykład użycia:
-# if __name__ == "__main__":
-#     stations = Stations()
-#     data = stations.get_unique_stations_for_local_date(datetime(2025, 6, 5))
-#     for st in data:
-#         print(st)
+
 
     def get_measurements_by_station_code(self, kod_stacji: str):
         """
@@ -95,3 +90,11 @@ class Stations:
         except Exception as e:
             print(f"Query failed for kod_stacji={kod_stacji}: {e}")
             return []
+
+
+    # Przykład użycia:
+if __name__ == "__main__":
+    stations = Stations()
+    data = stations.get_unique_stations_for_local_date(datetime(2025, 6, 5))
+    for st in data:
+        print(st)
