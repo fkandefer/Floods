@@ -1,33 +1,33 @@
-#name: Daily ArcGIS Import
-#
-#on:
-#  schedule:
-#    - cron: '0 6 * * *'  # codziennie o 06:00 UTC
-#  workflow_dispatch:    # pozwala ręcznie odpalić
-#
-#jobs:
-#  run-script:
-#    runs-on: ubuntu-latest
-#
-#    env:
-#      ARC_GIS_URL: ${{ CONF.ARC_GIS_URL }}
-#      ARC_GIS_USERNAME: ${{ CONF.ARC_GIS_USERNAME }}
-#      ARC_GIS_PASSWORD: ${{ CONF.ARC_GIS_PASSWORD }}
-#      LAYER_ID: ${{ CONF.LAYER_ID }}
-#      HYDRO_API_URL: ${{ CONF.HYDRO_API_URL }}
-#
-#    steps:
-#      - name: Checkout repo
-#        uses: actions/checkout@v4
-#
-#      - name: Set up Python
-#        uses: actions/setup-python@v5
-#        with:
-#          python-version: '3.10'
-#
-#      - name: Install dependencies
-#        run: |
-#          pip install -r requirements.txt
-#
-#      - name: Run script
-#        run: python path/to/script.py
+name: Daily ArcGIS Import
+
+on:
+  schedule:
+    - cron: '0 6 * * *'  # codziennie o 06:00 UTC
+  workflow_dispatch:    # pozwala ręcznie odpalić
+
+jobs:
+  run-script:
+    runs-on: ubuntu-latest
+
+    env:
+      ARC_GIS_URL: ${{ secrets.CONF.ARC_GIS_URL }}
+      ARC_GIS_USERNAME: ${{ secrets.CONF.ARC_GIS_USERNAME }}
+      ARC_GIS_PASSWORD: ${{ secrets.CONF.ARC_GIS_PASSWORD }}
+      LAYER_ID: ${{ secrets.CONF.LAYER_ID }}
+      HYDRO_API_URL: ${{ secrets.CONF.HYDRO_API_URL }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run script
+        run: python path/main.py
