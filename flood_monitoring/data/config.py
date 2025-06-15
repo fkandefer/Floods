@@ -4,7 +4,7 @@ import os
 # Ładuj zmienne środowiskowe z pliku .env
 #load_dotenv()
 
-ARC_GIS_URL = os.environ["ARC_GIS_URL"]
+ARC_GIS_URL = "https://www.arcgis.com"
 ARC_GIS_USERNAME = os.environ["ARC_GIS_USERNAME"]
 ARC_GIS_PASSWORD = os.environ["ARC_GIS_PASSWORD"]
 LAYER_ID = os.environ["LAYER_ID"]
