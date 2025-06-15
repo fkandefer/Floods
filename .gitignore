@@ -1,3 +1,5 @@
 /flood_monitoring/data/.env
+flood_monitoring/data/config.py
+.idea/
 __pycache__/
 *.pyc
