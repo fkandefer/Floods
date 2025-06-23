@@ -24,7 +24,6 @@ def stations_to_geojson(stations):
                 "nazwa_stacji": s.get("stacja"),
                 "rzeka": s.get("rzeka"),
                 "stan_wody": s.get("stan_wody"),
-                # dodaj inne właściwości, jeśli potrzebujesz
             }
         }
         features.append(feature)
@@ -35,15 +34,26 @@ def stations_to_geojson(stations):
 
 
 def create_stations_map(stations):
-    geojson_data = stations_to_geojson(stations)
     m = folium.Map(location=[52.0, 19.0], zoom_start=6)
-    folium.GeoJson(
-        geojson_data,
-        name="stations",
-        popup=folium.GeoJsonPopup(fields=["nazwa_stacji", "rzeka"]),
-        tooltip=folium.GeoJsonTooltip(fields=["nazwa_stacji"]),
-        # ... marker config
-    ).add_to(m)
+    for s in stations:
+        x, y = s.get('x'), s.get('y')
+        if x is None or y is None:
+            continue
+        popup_html = f"""
+        <b>Stacja:</b> {s.get('stacja', 'brak')}<br>
+        <b>Rzeka:</b> {s.get('rzeka', 'brak')}<br>
+        <b>Poziom wody:</b> {s.get('stan_wody', 'brak')}
+        """
+        folium.CircleMarker(
+            location=[y, x],
+            radius=4,
+            color="lightblue",
+            fill=True,
+            fill_color="black",
+            fill_opacity=0.8,
+            popup=folium.Popup(popup_html, max_width=250),
+            tooltip=s.get("stacja", "Stacja"),
+        ).add_to(m)
     return m
 
 
