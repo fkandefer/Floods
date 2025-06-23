@@ -12,6 +12,29 @@ with col2:
     selected_date_str = selected_date.strftime("%Y-%m-%d")
 
 
+status_legend = [
+    ("below", "#1f78b4", "Poniżej (bardzo niski stan)"),
+    ("belowOutdated", "#a6cee3", "Poniżej (dane nieaktualne)"),
+    ("low", "#33a02c", "Niski"),
+    ("lowOutdated", "#b2df8a", "Niski (dane nieaktualne)"),
+    ("medium", "#ffeb3b", "Średni"),
+    ("mediumOutdated", "#fff176", "Średni (dane nieaktualne)"),
+    ("high", "#ff8c00", "Wysoki"),
+    ("highOutated", "#ffb74d", "Wysoki (dane nieaktualne)"),
+]
+
+legend_html = """
+<div style='padding:8px 0 8px 0;'>
+<b>Status legend:</b><br>
+""" + "".join(
+    f"<div style='display:flex;align-items:center;margin-bottom:2px;'>"
+    f"<div style='width:18px;height:18px;background:{color};border-radius:3px;margin-right:8px;border:1px solid #888;'></div>"
+    f"<span style='font-size:13px'>{label}</span></div>"
+    for _, color, label in status_legend
+) + "</div>"
+
+with col2:
+    st.markdown(legend_html, unsafe_allow_html=True)
 
 
 try:
@@ -35,6 +58,7 @@ try:
 
         st.subheader(f"Pomiary stacji: {station['stacja']}")
         display_station_charts(measurements)
+
 
 except Exception as e:
     st.error(f"Wystąpił błąd: {e}")
