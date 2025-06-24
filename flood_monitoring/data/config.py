@@ -1,8 +1,8 @@
 import os
-from dotenv import load_dotenv
+# from dotenv import load_dotenv
 
 # Ładuj zmienne środowiskowe z pliku .env
-load_dotenv()
+# load_dotenv()
 
 ARC_GIS_URL = "https://www.arcgis.com"
 ARC_GIS_USERNAME = os.environ["ARC_GIS_USERNAME"]
