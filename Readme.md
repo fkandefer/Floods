@@ -91,8 +91,6 @@ frontend.Dockerfile
 
 ## 7 · Roadmap / TODO
 
-* ⚡ Add caching to ArcGIS queries
 * 📅 Calendar data selection
-* 📈 Clickable station list list emoji
 
 ---

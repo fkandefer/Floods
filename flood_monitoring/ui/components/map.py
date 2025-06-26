@@ -4,43 +4,43 @@ Komponent mapy z lokalizacjami stacji
 from typing import Any, Dict
 
 import folium
-from streamlit_folium import folium_static # type: ignore
+from streamlit_folium import folium_static  # type: ignore
 
 
 def classify_water_level_status(station: Dict[str, Any]) -> str:
     """
     Klasyfikuje status poziomu wody na podstawie progów alarmowych.
-    
+
     Args:
         station: Słownik z danymi stacji zawierający pola:
                 - water_level: aktualny poziom wody [cm]
                 - alarm: próg alarmowy [cm] 
                 - warning: próg ostrzegawczy [cm]
-    
+
     Returns:
         str: 'high' (czerwony), 'medium' (pomarańczowy), 'low' (zielony)
     """
     water_level = station.get('stan_wody')
-    alarm = station.get('alarm')  
+    alarm = station.get('alarm')
     warning = station.get('ostrzezenie')
-    
+
     if water_level is None:
         return 'low'
     if alarm is not None and water_level >= alarm:
         return 'high'
     if warning is not None and water_level >= warning:
         return 'medium'
-    
+
     return 'low'
 
 
 def get_marker_color(status: str) -> str:
     """
     Zwraca kolor markera na podstawie statusu poziomu wody.
-    
+
     Args:
         status: Status poziomu ('high', 'medium', 'low')
-        
+
     Returns:
         str: Kolor dla Folium markera
     """
@@ -49,7 +49,8 @@ def get_marker_color(status: str) -> str:
         'medium': 'orange',
         'low': 'green'
     }
-    return color_map.get(status, 'blue') # unidentified
+    return color_map.get(status, 'blue')  # unidentified
+
 
 def create_stations_map(stations):
     """
@@ -57,15 +58,15 @@ def create_stations_map(stations):
     """
     m = folium.Map(location=[52.0, 19.0], zoom_start=6)
     status_counts = {'high': 0, 'medium': 0, 'low': 0}
-    
+
     for station in stations:
         x, y = station.get('x'), station.get('y')
         if x is None or y is None:
             continue
-            
+
         status = classify_water_level_status(station)
         status_counts[status] += 1
-        
+
         station_name = station.get("stacja", "Nieznana stacja")
         river = station.get("rzeka", "Nieznana rzeka")
         water_level = station.get("stan_wody", "Brak danych")
@@ -74,7 +75,7 @@ def create_stations_map(stations):
 
         status_text = {
             'high': 'ALARM - Wysoki poziom',
-            'medium': 'OSTRZEŻENIE - Średni poziom', 
+            'medium': 'OSTRZEŻENIE - Średni poziom',
             'low': 'NORMALNY - Niski poziom'
         }.get(status, 'Nieznany')
 
@@ -101,7 +102,7 @@ def create_stations_map(stations):
             fillColor=get_marker_color(status),
             fillOpacity=0.8
         ).add_to(m)
-    
+
     legend_html = f"""
     <div style="position: fixed; 
                 top: 10px; right: 10px; width: 200px; height: 120px; 
@@ -126,8 +127,11 @@ def create_stations_map(stations):
 
     return m
 
+
 """
 Funkcja do wyświetlania mapy w Streamlit
 """
+
+
 def display_map(m: folium.Map, width: int = 1200, height: int = 600):
     folium_static(m, width=width, height=height)
