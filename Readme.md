@@ -76,7 +76,7 @@ Full, interactive docs are always at **`/docs`** (Swagger UI).
 
 ## 6 · Project structure (short)
 
-```
+```bash
 flood_monitoring/
  ├─ api/              # FastAPI entrypoints
  ├─ data/             # ArcGIS client, config
@@ -91,7 +91,8 @@ frontend.Dockerfile
 
 ## 7 · Roadmap / TODO
 
-* 🌍 Coloured map markers by status (`high` / `medium` / `low`)
 * ⚡ Add caching to ArcGIS queries
+* 📅 Calendar data selection
+* 📈 Clickable station list list emoji
 
 ---
