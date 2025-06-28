@@ -1,18 +1,84 @@
-from arcgis.gis import GIS
-from arcgis.features import FeatureLayer
-from flood_monitoring.data.config import ARC_GIS_URL, READ_ONLY_LAYER_ID
+"""
+Przetwarzanie danych z ArcGIS dla stacji pomiarowych z cache'owaniem.
+"""
+import hashlib
+import logging
+import os
+import pickle
 from datetime import datetime, time, timezone
+from functools import lru_cache
+from typing import Any, Dict, List
+
+from arcgis.features import FeatureLayer
+from arcgis.gis import GIS
+
+from flood_monitoring.core.cache_config import CACHE_SETTINGS
+from flood_monitoring.data.config import ARC_GIS_URL, READ_ONLY_LAYER_ID
+
+logger = logging.getLogger(__name__)
 
 
 class Stations:
     """
-    Class to handle ArcGIS data station operations.
+    Class to handle ArcGIS data station operations with caching.
     """
 
     def __init__(self):
         self.gis = GIS(ARC_GIS_URL, anonymous=True)
         self.layer = self._get_layer()
+        self.cache_dir = os.path.join(os.path.dirname(__file__), ".cache")
+        self._ensure_cache_dir()
 
+    def _ensure_cache_dir(self):
+        """Ensure cache directory exists."""
+        if not os.path.exists(self.cache_dir):
+            os.makedirs(self.cache_dir)
+
+    def _get_cache_key(self, query_params: str) -> str:
+        """Generate a cache key from query parameters."""
+        return hashlib.md5(query_params.encode()).hexdigest()
+
+    def _save_to_cache(self, cache_key: str, data: Any, ttl_hours: int = 1):
+        """Save data to cache with TTL."""
+        cache_file = os.path.join(self.cache_dir, f"{cache_key}.pkl")
+        cache_data = {
+            'data': data,
+            'timestamp': datetime.now(),
+            'ttl_hours': ttl_hours
+        }
+        try:
+            with open(cache_file, 'wb') as f:
+                pickle.dump(cache_data, f)
+            logger.info("Data cached to %s", cache_key)
+        except Exception as e:
+            logger.warning("Failed to save cache: %s", e)
+
+    def _load_from_cache(self, cache_key: str) -> Any:
+        """Load data from cache if still valid."""
+        cache_file = os.path.join(self.cache_dir, f"{cache_key}.pkl")
+
+        if not os.path.exists(cache_file):
+            return None
+
+        try:
+            with open(cache_file, 'rb') as f:
+                cache_data = pickle.load(f)
+
+            # Walidowania cache
+            age = datetime.now() - cache_data['timestamp']
+            if age.total_seconds() < (cache_data['ttl_hours'] * 3600):
+                logger.info("Cache hit for %s", cache_key)
+                return cache_data['data']
+            else:
+                logger.info("Cache expired for %s", cache_key)
+                os.remove(cache_file)
+                return None
+
+        except Exception as e:
+            logger.warning("Failed to load cache: %s", e)
+            return None
+
+    @lru_cache(maxsize=1)
     def _get_layer(self) -> FeatureLayer:
         """
         Get the feature layer by ID.
@@ -27,10 +93,10 @@ class Stations:
             print(f"Error accessing layer: {e}")
             raise
 
-    def get_unique_stations_for_local_date(self, local_date: datetime):
+    def get_unique_stations_for_local_date(self, local_date: datetime) -> List[Dict[str, Any]]:
         """
         Zwraca unikalne stacje (kod_stacji) dla konkretnej lokalnej daty,
-        uwzględniając konwersję do UTC.
+        uwzględniając konwersję do UTC z cache'owaniem.
         """
         # Początek i koniec dnia w lokalnym czasie (bez strefy)
         start_local = datetime.combine(local_date.date(), time(0, 0))
@@ -45,7 +111,15 @@ class Stations:
         end_str = end_utc.strftime("%Y-%m-%d %H:%M:%S")
         where_clause = f"data_pomiaru >= DATE '{start_str}' AND data_pomiaru <= DATE '{end_str}'"
 
+        # Sprawdzenie cache'u
+        cache_key = self._get_cache_key(f"stations_{local_date.date()}")
+        cached_data = self._load_from_cache(cache_key)
+        if cached_data is not None:
+            return cached_data
+
         try:
+            logger.info(
+                "Fetching stations from ArcGIS for date: %s", local_date.date())
             result = self.layer.query(
                 where=where_clause,
                 out_fields="*",
@@ -59,22 +133,36 @@ class Stations:
                 if kod is not None and kod not in unique:
                     unique[kod] = attrs
 
-            print(f"Znaleziono {len(unique)} unikalnych stacji.")
-            return list(unique.values())
+            stations_data = list(unique.values())
+            logger.info("Znaleziono %d unikalnych stacji.", len(stations_data))
+
+            ttl_hours = CACHE_SETTINGS.get('backend_stations_ttl_hours', 2)
+            self._save_to_cache(cache_key, stations_data, ttl_hours=ttl_hours)
+
+            return stations_data
 
         except Exception as e:
-            print(f"Query failed: {e}")
+            logger.error(f"Query failed: {e}")
             return []
 
-
-
-    def get_measurements_by_station_code(self, kod_stacji: str):
+    def get_measurements_by_station_code(self, kod_stacji: str) -> List[Dict[str, Any]]:
+        """
+        Pobierz pomiary dla stacji z cache'owaniem.
+        """
         if isinstance(kod_stacji, int):
             where_clause = f"kod_stacji = {kod_stacji}"
         else:
             where_clause = f"kod_stacji = '{kod_stacji}'"
 
-        print(f"Query where clause for measurements: {where_clause}")
+        # Sprawdzenie cache'u
+        cache_key = self._get_cache_key(f"measurements_{kod_stacji}")
+        cached_data = self._load_from_cache(cache_key)
+        if cached_data is not None:
+            return cached_data
+
+        logger.info(
+            "Fetching measurements from ArcGIS for station: %s", kod_stacji)
+        logger.debug(f"Query where clause for measurements: {where_clause}")
 
         try:
             result = self.layer.query(
@@ -85,14 +173,55 @@ class Stations:
             )
 
             measurements = [feature.attributes for feature in result.features]
-            print(f"Znaleziono {len(measurements)} pomiarów dla stacji: {kod_stacji}")
+            logger.info(
+                "Znaleziono %d pomiarów dla stacji: %s", len(measurements), kod_stacji)
+
+            ttl_hours = CACHE_SETTINGS.get('backend_measurements_ttl_hours', 6)
+            self._save_to_cache(cache_key, measurements, ttl_hours=ttl_hours)
+
             return measurements
 
         except Exception as e:
-            print(f"Query failed for kod_stacji={kod_stacji}: {e}")
+            logger.error("Query failed for kod_stacji=%s: %s", kod_stacji, e)
             return []
 
+    def clear_cache(self):
+        """Clear all cached data."""
+        try:
+            for filename in os.listdir(self.cache_dir):
+                if filename.endswith('.pkl'):
+                    os.remove(os.path.join(self.cache_dir, filename))
+            logger.info("Cache cleared successfully")
+        except Exception as e:
+            logger.error("Failed to clear cache: %s", e)
 
+    def get_cache_stats(self) -> Dict[str, Any]:
+        """Get cache statistics."""
+        stats = {
+            'cache_files': 0,
+            'total_size_mb': 0.0,
+            'files': []
+        }
+
+        try:
+            for filename in os.listdir(self.cache_dir):
+                if filename.endswith('.pkl'):
+                    filepath = os.path.join(self.cache_dir, filename)
+                    file_size = os.path.getsize(filepath)
+                    file_mtime = datetime.fromtimestamp(
+                        os.path.getmtime(filepath))
+
+                    stats['cache_files'] += 1
+                    stats['total_size_mb'] += file_size / (1024 * 1024)
+                    stats['files'].append({
+                        'filename': filename,
+                        'size_kb': file_size / 1024,
+                        'modified': file_mtime
+                    })
+        except Exception as e:
+            logger.error("Failed to get cache stats: %s", e)
+
+        return stats
 
     # Przykład użycia:
 if __name__ == "__main__":
