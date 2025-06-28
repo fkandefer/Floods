@@ -86,11 +86,3 @@ docker-compose.yml
 backend.Dockerfile
 frontend.Dockerfile
 ```
-
----
-
-## 7 · Roadmap / TODO
-
-* 📅 Calendar data selection
-
----
