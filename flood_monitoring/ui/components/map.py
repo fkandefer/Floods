@@ -6,7 +6,6 @@ import folium
 from folium import plugins
 from streamlit_folium import folium_static
 
-# Optional imports for advanced features
 try:
     import numpy as np
     from scipy.interpolate import griddata

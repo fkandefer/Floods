@@ -5,7 +5,6 @@ import pandas as pd
 
 st.title("Tabela stacji pomiarowych")
 
-# Add date picker
 selected_date = st.date_input("Wybierz datę pomiaru:", value=date.today())
 selected_date_str = selected_date.strftime("%Y-%m-%d")
 

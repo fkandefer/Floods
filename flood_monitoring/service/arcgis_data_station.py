@@ -64,14 +64,14 @@ class Stations:
             with open(cache_file, 'rb') as f:
                 cache_data = pickle.load(f)
 
-            # Check if cache is still valid
+            # Walidowania cache
             age = datetime.now() - cache_data['timestamp']
             if age.total_seconds() < (cache_data['ttl_hours'] * 3600):
                 logger.info("Cache hit for %s", cache_key)
                 return cache_data['data']
             else:
                 logger.info("Cache expired for %s", cache_key)
-                os.remove(cache_file)  # Clean up expired cache
+                os.remove(cache_file)
                 return None
 
         except Exception as e:
@@ -111,7 +111,7 @@ class Stations:
         end_str = end_utc.strftime("%Y-%m-%d %H:%M:%S")
         where_clause = f"data_pomiaru >= DATE '{start_str}' AND data_pomiaru <= DATE '{end_str}'"
 
-        # Check cache first
+        # Sprawdzenie cache'u
         cache_key = self._get_cache_key(f"stations_{local_date.date()}")
         cached_data = self._load_from_cache(cache_key)
         if cached_data is not None:
@@ -136,7 +136,6 @@ class Stations:
             stations_data = list(unique.values())
             logger.info("Znaleziono %d unikalnych stacji.", len(stations_data))
 
-            # Cache the result (TTL from config)
             ttl_hours = CACHE_SETTINGS.get('backend_stations_ttl_hours', 2)
             self._save_to_cache(cache_key, stations_data, ttl_hours=ttl_hours)
 
@@ -155,7 +154,7 @@ class Stations:
         else:
             where_clause = f"kod_stacji = '{kod_stacji}'"
 
-        # Check cache first
+        # Sprawdzenie cache'u
         cache_key = self._get_cache_key(f"measurements_{kod_stacji}")
         cached_data = self._load_from_cache(cache_key)
         if cached_data is not None:
@@ -177,7 +176,6 @@ class Stations:
             logger.info(
                 "Znaleziono %d pomiarów dla stacji: %s", len(measurements), kod_stacji)
 
-            # Cache the result (TTL from config)
             ttl_hours = CACHE_SETTINGS.get('backend_measurements_ttl_hours', 6)
             self._save_to_cache(cache_key, measurements, ttl_hours=ttl_hours)
 
