@@ -1,6 +1,9 @@
 import streamlit as st
 import time
 from flood_monitoring.ui.components.map import create_stations_map, display_map, classify_water_level_status
+from datetime import date
+import streamlit.components.v1 as components
+from flood_monitoring.ui.components.map import create_stations_map, display_map
 from flood_monitoring.ui.components.charts import display_station_charts
 from flood_monitoring.ui.services.api_service import get_station_data, get_stations, clear_cache, get_cache_info
 
@@ -182,6 +185,7 @@ try:
 
             st.subheader(f"Pomiary stacji: {station['stacja']}")
             display_station_charts(measurements)
+
 
 except Exception as e:
     st.error(f"Wystąpił błąd: {e}")

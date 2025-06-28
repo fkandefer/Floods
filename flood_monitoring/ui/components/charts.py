@@ -127,12 +127,6 @@ def display_station_charts(measurements: List[Dict[str, Any]]):
         else:
             st.info("Brak danych o poziomie wody")
 
-        fig_flow = create_flow_chart(data)
-        if fig_flow:
-            st.plotly_chart(fig_flow, use_container_width=True)
-        else:
-            st.info("Brak danych o przepływie")
-
     except Exception as e:
         st.error(f"Błąd podczas tworzenia wykresów: {e}")
         st.write("Surowe dane:", measurements)

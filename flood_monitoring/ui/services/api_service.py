@@ -40,7 +40,6 @@ def get_stations(day: str | None = None) -> List[Dict[str, Any]]:
         st.error(f"Błąd połączenia z backendem: {e}")
         return []
 
-
 @st.cache_data(ttl=1800)  # Cache for 30 minutes
 def get_station_data(kod_stacji: str) -> List[Dict[str, Any]]:
     """

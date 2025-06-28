@@ -13,6 +13,7 @@ requires-python = ">=3.10"
 dependencies = [
     "python-dotenv==1.0.1",
     "arcgis==2.4.0",
+    "scipy==1.11.4",
     "fastapi==0.104.1",
     "uvicorn==0.24.0",
     "shapely==2.0.2",

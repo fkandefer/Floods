@@ -8,7 +8,8 @@ st.markdown(
 
 Ten system pozwala na:
 - Przeglądanie stacji pomiarowych na mapie
-- Monitorowanie poziomu wody i przepływu
+- Wyświetlanie tabeli stacji pomiarowych
+- Monitorowanie poziomu wody
 - Analizę danych historycznych
 
 Wybierz odpowiednią zakładkę z menu po lewej stronie, aby przejść do interesującej Cię sekcji.
