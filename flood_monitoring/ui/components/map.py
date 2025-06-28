@@ -1,5 +1,20 @@
+"""
+Mapa stacji pomiarowych z poziomami wody
+"""
+from typing import Any, Dict
 import folium
-from streamlit_folium import folium_static  # type: ignore
+from folium import plugins
+from streamlit_folium import folium_static
+
+# Optional imports for advanced features
+try:
+    import numpy as np
+    from scipy.interpolate import griddata
+    from scipy.spatial import cKDTree
+    SCIPY_AVAILABLE = True
+except ImportError:
+    SCIPY_AVAILABLE = False
+    print("Warning: scipy not available. Heatmap interpolation features disabled.")
 
 
 def classify_water_level_status(station: Dict[str, Any]) -> str:
@@ -46,7 +61,16 @@ def get_marker_color(status: str) -> str:
     }
     return color_map.get(status, 'blue')  # unidentified
 
+
 def add_heatmap_with_interpolation(m, stations, value_key="status"):
+    """
+    Dodaje heatmapę z interpolacją do mapy.
+    Wymaga zainstalowania scipy.
+    """
+    if not SCIPY_AVAILABLE:
+        print("Scipy nie jest dostępne. Pomijanie interpolacji heatmap.")
+        return
+
     # Mapa statusów do wartości numerycznych
     status_to_value = {
         "below": 0.0,  # poniżej stanu minimalnego
@@ -131,9 +155,53 @@ def add_heatmap_with_interpolation(m, stations, value_key="status"):
             gradient=status_gradient
         ).add_to(m)
 
-def create_stations_map(stations):
+
+def add_simple_heatmap(m, stations):
+    """
+    Dodaje prostą heatmapę bez interpolacji (nie wymaga scipy).
+    Używa bezpośrednio pozycji stacji i ich statusów.
+    """
+    heat_data = []
+
+    for station in stations:
+        x, y = station.get('x'), station.get('y')
+        if x is None or y is None:
+            continue
+
+        status = classify_water_level_status(station)
+
+        # Mapowanie statusu na intensywność (0.0 - 1.0)
+        intensity_map = {
+            'low': 0.3,
+            'medium': 0.6,
+            'high': 1.0
+        }
+
+        intensity = intensity_map.get(status, 0.1)
+        heat_data.append([y, x, intensity])
+
+    if heat_data:
+        plugins.HeatMap(
+            heat_data,
+            min_opacity=0.3,
+            max_opacity=0.8,
+            radius=25,
+            blur=15,
+            gradient={
+                0.0: '#00ff00',  # zielony - niskie ryzyko
+                0.5: '#ffff00',  # żółty - średnie ryzyko
+                1.0: '#ff0000'   # czerwony - wysokie ryzyko
+            }
+        ).add_to(m)
+
+
+def create_stations_map(stations, show_heatmap=False):
     """
     Tworzy mapę ze stacjami oznaczonymi kolorami zgodnie ze statusem poziomu wody.
+
+    Args:
+        stations: Lista stacji z danymi
+        show_heatmap: Czy dodać heatmapę interpolacji (wymaga scipy)
     """
     m = folium.Map(location=[52.0, 19.0], zoom_start=6)
     status_counts = {'high': 0, 'medium': 0, 'low': 0}
@@ -161,9 +229,11 @@ def create_stations_map(stations):
         popup_html = f"""
         <div style="width: 200px;">
             <h4>{station_name}</h4>
-            <p><strong>river:</strong> {river}</p>
+            <p><strong>Rzeka:</strong> {river}</p>
             <p><strong>Status:</strong> 
-                <span style="color: {get_marker_color(status)}; font-weight: bold;">{status_text}</span>
+                <span style="color: {get_marker_color(status)}; font-weight: bold;">
+                    {status_text}
+                </span>
             </p>
             <p><strong>Aktualny poziom:</strong> {water_level} cm</p>
             <p><strong>Próg ostrzeżenia:</strong> {warning} cm</p>
@@ -182,9 +252,38 @@ def create_stations_map(stations):
             fillOpacity=0.8
         ).add_to(m)
 
+    # Dodaj heatmapę jeśli jest włączona
+    if show_heatmap:
+        try:
+            if SCIPY_AVAILABLE:
+                # Zaawansowana heatmapa z interpolacją
+                stations_with_heatmap_status = []
+                for station in stations:
+                    status = classify_water_level_status(station)
+                    station_copy = station.copy()
+                    # Mapowanie naszego statusu na wartości heatmap
+                    if status == 'high':
+                        station_copy['status'] = 'high'
+                    elif status == 'medium':
+                        station_copy['status'] = 'medium'
+                    else:
+                        station_copy['status'] = 'low'
+                    stations_with_heatmap_status.append(station_copy)
+
+                add_heatmap_with_interpolation(m, stations_with_heatmap_status)
+            else:
+                # Prosta heatmapa bez interpolacji
+                add_simple_heatmap(m, stations)
+        except Exception as e:
+            print(f"Błąd podczas dodawania heatmap: {e}")
+
+    # Dodaj informację o dostępności scipy do legendy
+    scipy_status = "✓ Dostępne" if SCIPY_AVAILABLE else "✗ Niedostępne"
+    heatmap_status = "Włączona" if show_heatmap else "Wyłączona"
+
     legend_html = f"""
     <div style="position: fixed; 
-                top: 10px; right: 10px; width: 200px; height: 120px; 
+                top: 10px; right: 10px; width: 220px; height: 160px; 
                 background-color: white; border:2px solid grey; z-index:9999; 
                 font-size:14px; padding: 10px"
     >
@@ -200,6 +299,8 @@ def create_stations_map(stations):
             <i class="fa fa-circle" style="color:green"></i> 
             Normalny ({status_counts['low']} stacji)
         </p>
+        <hr>
+        <small>Scipy: {scipy_status}<br>Heatmap: {heatmap_status}</small>
     </div>
     """
     m.get_root().html.add_child(folium.Element(legend_html))
@@ -210,7 +311,5 @@ def create_stations_map(stations):
 """
 Funkcja do wyświetlania mapy w Streamlit
 """
-
-
 def display_map(m: folium.Map, width: int = 1200, height: int = 600):
     folium_static(m, width=width, height=height)
