@@ -1,11 +1,21 @@
-import streamlit as st
 import time
-from flood_monitoring.ui.components.map import create_stations_map, display_map, classify_water_level_status
 from datetime import date
+
+import streamlit as st
 import streamlit.components.v1 as components
-from flood_monitoring.ui.components.map import create_stations_map, display_map
+
 from flood_monitoring.ui.components.charts import display_station_charts
-from flood_monitoring.ui.services.api_service import get_station_data, get_stations, clear_cache, get_cache_info
+from flood_monitoring.ui.components.map import (
+    classify_water_level_status,
+    create_stations_map,
+    display_map,
+)
+from flood_monitoring.ui.services.api_service import (
+    clear_cache,
+    get_cache_info,
+    get_station_data,
+    get_stations,
+)
 
 st.sidebar.markdown("# Stacje Pomiarowe")
 
@@ -73,7 +83,7 @@ try:
         stations_with_status.append(station_copy)
 
     with st.sidebar:
-        total_stations = len(stations_with_status)
+        TOTAL_STATIONS = len(stations_with_status)
         high_risk = len(
             [s for s in stations_with_status if s['status'] == 'high'])
         medium_risk = len(
@@ -85,7 +95,7 @@ try:
 
         metric_col1, metric_col2 = st.columns(2)
         with metric_col1:
-            st.metric("Łącznie", total_stations)
+            st.metric("Łącznie", TOTAL_STATIONS)
             st.metric("🔴 Alarm", high_risk)
         with metric_col2:
             st.metric("🟠 Ostrzeż.", medium_risk)
@@ -119,16 +129,16 @@ try:
                     river = station.get('rzeka', 'Nieznana rzeka')
                     water_level = station.get('stan_wody', 'Brak danych')
 
-                    button_text = f"{status_emoji} {station_name}"
-                    button_help = f"Rzeka: {river}\nPoziom: {water_level} cm\nStatus: {status_text}"
+                    BUTTON_TEXT = f"{status_emoji} {station_name}"
+                    BUTTON_HELP = f"Rzeka: {river}\nPoziom: {water_level} cm\nStatus: {status_text}"
 
-                    button_key = f"sidebar_station_{i}_{station.get('station_code', i)}"
+                    BUTTON_KEY = f"sidebar_station_{i}_{station.get('STATION_CODE', i)}"
 
                     if st.button(
-                        button_text,
-                        key=button_key,
+                        BUTTON_TEXT,
+                        key=BUTTON_KEY,
                         use_container_width=True,
-                        help=button_help,
+                        help=BUTTON_HELP,
                         type="secondary" if status != 'high' else "primary"
                     ):
                         st.session_state.selected_station = station
@@ -145,7 +155,7 @@ try:
     if hasattr(st.session_state, 'selected_station') and st.session_state.get('show_charts', False):
         selected_station = st.session_state.selected_station
         station_name = selected_station.get('stacja', 'Nieznana stacja')
-        station_code = str(selected_station.get('station_code', ''))
+        STATION_CODE = str(selected_station.get('STATION_CODE', ''))
         status = selected_station.get('status', 'low')
         status_emoji = {'high': '🔴', 'medium': '🟠', 'low': '🟢'}[status]
         status_text = {
@@ -165,7 +175,7 @@ try:
                 st.rerun()
 
         try:
-            measurements = get_station_data(station_code)
+            measurements = get_station_data(STATION_CODE)
             if measurements:
                 display_station_charts(measurements)
             else:
@@ -180,8 +190,8 @@ try:
         if selected_station_name:
             station = next(
                 s for s in stations if s["stacja"] == selected_station_name)
-            station_code = str(station["kod_stacji"])
-            measurements = get_station_data(station_code)
+            STATION_CODE = str(station["kod_stacji"])
+            measurements = get_station_data(STATION_CODE)
 
             st.subheader(f"Pomiary stacji: {station['stacja']}")
             display_station_charts(measurements)
