@@ -43,12 +43,12 @@ app.add_middleware(
 )
 
 
-
 @app.get("/")
 async def root():
     """Endpoint główny"""
     logger.info("Received request to root endpoint")
     return {"message": "Flood Monitoring System API"}
+
 
 @app.get("/stations", summary="Pobierz unikalne stacje pomiarowe dla konkretnej daty")
 def get_stations_for_date(date: str = Query(..., description="Data w formacie YYYY-MM-DD")):
