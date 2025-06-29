@@ -228,10 +228,6 @@ pyproject.toml
 
 ---
 
-*Built with ❤️ for flood monitoring in Poland*
-
----
-
 ## 10 · Usage Tips
 
 ### For Users:
@@ -247,10 +243,6 @@ pyproject.toml
 - **Docker logs** for debugging deployment issues
 - **Environment variables** for configuration
 - **Health checks** for monitoring system status
-
----
-
-*Built with ❤️ for flood monitoring in Poland*
 
 ---
 
