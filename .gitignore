@@ -3,4 +3,7 @@ flood_monitoring/data/config.py
 .idea/
 __pycache__/
 *.pyc
-flood_monitoring/service/.cache/
+**/.cache/*
+.streamlit/
+*.log
+.DS_Store

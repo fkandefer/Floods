@@ -8,19 +8,28 @@ import time
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
 
-@st.cache_data(ttl=300)
+def check_backend_health() -> bool:
+    """Sprawdź czy backend jest dostępny."""
+    try:
+        resp = requests.get(f"{BACKEND_URL}/health", timeout=10)  # Zwiększony timeout dla Docker
+        return resp.status_code == 200
+    except:
+        return False
+
+
+@st.cache_data(ttl=600)  # Zwiększone do 10 minut
 def get_stations(day: str | None = None) -> List[Dict[str, Any]]:
     """
     Pobierz listę stacji pomiarowych z cache'owaniem.
     Parametr `day` w formacie YYYY-MM-DD; domyślnie dzisiejsza data.
-    Cache TTL: 5 minut (dane stacji zmieniają się stosunkowo rzadko)
+    Cache TTL: 10 minut (dane stacji zmieniają się stosunkowo rzadko)
     """
     if day is None:
         day = date.today().strftime("%Y-%m-%d")
 
     try:
         resp = requests.get(f"{BACKEND_URL}/stations",
-                            params={"date": day}, timeout=30)
+                            params={"date": day}, timeout=60)  # Zwiększony timeout dla Docker
         resp.raise_for_status()
 
         stations = resp.json()["stations"]
@@ -40,17 +49,18 @@ def get_stations(day: str | None = None) -> List[Dict[str, Any]]:
         st.error(f"Błąd połączenia z backendem: {e}")
         return []
 
-@st.cache_data(ttl=1800)  # Cache for 30 minutes
+
+@st.cache_data(ttl=3600)  # Zwiększone do 1 godziny
 def get_station_data(kod_stacji: str) -> List[Dict[str, Any]]:
     """
     Pobierz dane archiwalne stacji z cache'owaniem.
-    Cache TTL: 30 minut (dane archiwalne zmieniają się rzadziej)
+    Cache TTL: 1 godzina (dane archiwalne zmieniają się rzadziej)
     """
     try:
         resp = requests.get(
             f"{BACKEND_URL}/archival",
             params={"kod_stacji": kod_stacji},
-            timeout=60
+            timeout=120  # Zwiększony timeout dla Docker
         )
         resp.raise_for_status()
 
@@ -76,6 +86,14 @@ def clear_cache():
     """Wyczyść cache Streamlit dla tego modułu."""
     get_stations.clear()
     get_station_data.clear()
+    
+    # Wyczyść cache mapy (cache_resource)
+    try:
+        from flood_monitoring.ui.components.map import create_stations_map
+        create_stations_map.clear()
+    except:
+        pass
+    
     st.success("Cache został wyczyszczony!")
 
 

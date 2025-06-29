@@ -6,6 +6,9 @@ import os
 import sys
 from fastapi import Query
 from datetime import datetime
+from pathlib import Path
+from fastapi.responses import FileResponse
+from fastapi import HTTPException
 
 from flood_monitoring.service.arcgis_data_station import Stations
 
@@ -43,12 +46,41 @@ app.add_middleware(
 )
 
 
+@app.get("/static/js/{filename:path}")
+async def serve_js_file(filename: str):
+    """
+    Serves JavaScript files from the static/js directory
+    """
+    # Define the static files directory relative to the project root
+    static_dir = Path(__file__).parent.parent.parent / "flood_monitoring" / "ui" / "static" / "js"
+    file_path = static_dir / filename
+    
+    # Security check: ensure the file is within the static directory
+    try:
+        file_path.resolve().relative_to(static_dir.resolve())
+    except ValueError:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="File not found")
+    
+    return FileResponse(
+        path=file_path,
+        media_type="application/javascript",
+        headers={"Cache-Control": "public, max-age=3600"}  # Cache for 1 hour
+    )
+
+
 @app.get("/")
 async def root():
     """Endpoint główny"""
     logger.info("Received request to root endpoint")
     return {"message": "Flood Monitoring System API"}
 
+@app.get("/health")
+async def health_check():
+    """Endpoint do sprawdzania stanu aplikacji"""
+    return {"status": "healthy", "timestamp": datetime.now().isoformat()}
 
 @app.get("/stations", summary="Pobierz unikalne stacje pomiarowe dla konkretnej daty")
 def get_stations_for_date(date: str = Query(..., description="Data w formacie YYYY-MM-DD")):

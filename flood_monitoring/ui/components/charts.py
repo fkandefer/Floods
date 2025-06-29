@@ -17,10 +17,27 @@ def prepare_chart_data(measurements: List[Dict[str, Any]]) -> Dict[str, List[Dic
     for m in measurements:
         ts = m.get("data_pomiaru")
         if ts is None:
-            continue                              # pomiar bez daty pomijamy
-        dt = pd.to_datetime(ts, unit="ms")        # ← jeśli masz sekundy, zmień na unit="s"
+            continue
+        
+        # Obsługa różnych formatów daty
+        try:
+            if isinstance(ts, str):
+                # Jeśli to string, spróbuj parsować jako ISO format
+                dt = pd.to_datetime(ts)
+            elif isinstance(ts, (int, float)):
+                # Jeśli to liczba, sprawdź czy to milisekundy czy sekundy
+                if ts > 1e10:  # Prawdopodobnie milisekundy
+                    dt = pd.to_datetime(ts, unit="ms")
+                else:  # Prawdopodobnie sekundy
+                    dt = pd.to_datetime(ts, unit="s")
+            else:
+                dt = pd.to_datetime(ts)
+        except Exception as e:
+            # Pomijamy nieprawidłowe daty zamiast przerywać
+            continue
 
-        if m.get("stan_wody") is not None:
+        # Dodaj dane stanu wody tylko jeśli są niepuste
+        if m.get("stan_wody") is not None and m["stan_wody"] != "":
             stan_data.append({
                 "stan_data": dt,
                 "stan": m["stan_wody"],
@@ -29,7 +46,8 @@ def prepare_chart_data(measurements: List[Dict[str, Any]]) -> Dict[str, List[Dic
                 "zerowy_wskaznik": m.get("zerowy_wskaznik")
             })
 
-        if m.get("przeplyw") is not None:
+        # Dodaj dane przepływu tylko jeśli są niepuste
+        if m.get("przeplyw") is not None and m["przeplyw"] != "":
             przeplyw_data.append({
                 "przeplyw_data": dt,
                 "przeplyw": m["przeplyw"]
@@ -45,88 +63,99 @@ def _line_chart(df: pd.DataFrame, x: str, y: str, title: str, y_label: str) -> g
     fig = px.line(df, x=x, y=y, title=title, labels={x: "Data", y: y_label})
     fig.update_traces(mode="lines")
 
-    # --- maksimum ---
-    max_row = df.loc[df[y].idxmax()]
-    fig.add_scatter(
-        x=[max_row[x]],
-        y=[max_row[y]],
-        mode="markers+text",
-        marker_symbol="triangle-up",
-        marker_size=12,
-        marker_color="red",
-        text=["MAX"],
-        textposition="top right",
-        name="Maksimum"
-    )
+    # Dodaj maksimum i minimum tylko jeśli mamy więcej niż 1 punkt
+    if len(df) > 1:
+        # --- maksimum ---
+        max_row = df.loc[df[y].idxmax()]
+        fig.add_scatter(
+            x=[max_row[x]],
+            y=[max_row[y]],
+            mode="markers+text",
+            marker_symbol="triangle-up",
+            marker_size=12,
+            marker_color="red",
+            text=["MAX"],
+            textposition="top right",
+            name="Maksimum"
+        )
 
-    # --- minimum ---
-    min_row = df.loc[df[y].idxmin()]
-    fig.add_scatter(
-        x=[min_row[x]],
-        y=[min_row[y]],
-        mode="markers+text",
-        marker_symbol="triangle-down",
-        marker_size=12,
-        marker_color="green",
-        text=["MIN"],
-        textposition="bottom right",
-        name="Minimum"
-    )
+        # --- minimum ---
+        min_row = df.loc[df[y].idxmin()]
+        fig.add_scatter(
+            x=[min_row[x]],
+            y=[min_row[y]],
+            mode="markers+text",
+            marker_symbol="triangle-down",
+            marker_size=12,
+            marker_color="green",
+            text=["MIN"],
+            textposition="bottom right",
+            name="Minimum"
+        )
 
     return fig
 
 
 def create_water_level_chart(data: Dict[str, List[Dict[str, Any]]]) -> go.Figure | None:
     """Wykres poziomu wody + linie alarm/ostrzeżenie, poziom zerowy + markery max/min."""
-    if not data["stan"]:
+    try:
+        if not data["stan"]:
+            return None
+
+        df = pd.DataFrame(data["stan"])
+        
+        # Sprawdź czy mamy dane (nawet pojedynczy pomiar)
+        if len(df) < 1:
+            return None
+
+        fig = _line_chart(df, "stan_data", "stan", "Poziom wody", "Poziom [cm]")
+
+        # --- linia alarmowa ---
+        alarm_val = df["alarm"].dropna().unique()
+        if len(alarm_val) == 1:
+            fig.add_hline(y=alarm_val[0], line_dash="dash", line_color="red",
+                          annotation_text="Alarm", annotation_position="top left")
+
+        # --- linia ostrzeżeniowa ---
+        warn_val = df["ostrzezenie"].dropna().unique()
+        if len(warn_val) == 1:
+            fig.add_hline(y=warn_val[0], line_dash="dash", line_color="orange",
+                          annotation_text="Ostrzeżenie", annotation_position="bottom left")
+
+        # --- linia poziomu zerowego ---
+        zero_vals = df["zerowy_wskaznik"].dropna().unique()
+        if len(zero_vals) == 1:
+            fig.add_hline(y=zero_vals[0], line_dash="dot", line_color="blue",
+                          annotation_text="Poziom zerowy", annotation_position="bottom right")
+
+        return fig
+    except Exception as e:
+        # W przypadku błędu, zwróć None
         return None
-
-    df = pd.DataFrame(data["stan"])
-
-    fig = _line_chart(df, "stan_data", "stan", "Poziom wody", "Poziom [cm]")
-
-    # --- linia alarmowa ---
-    alarm_val = df["alarm"].dropna().unique()
-    if len(alarm_val) == 1:
-        fig.add_hline(y=alarm_val[0], line_dash="dash", line_color="red",
-                      annotation_text="Alarm", annotation_position="top left")
-
-    # --- linia ostrzeżeniowa ---
-    warn_val = df["ostrzezenie"].dropna().unique()
-    if len(warn_val) == 1:
-        fig.add_hline(y=warn_val[0], line_dash="dash", line_color="orange",
-                      annotation_text="Ostrzeżenie", annotation_position="bottom left")
-
-    # --- linia poziomu zerowego ---
-    zero_vals = df["zerowy_wskaznik"].dropna().unique()
-    if len(zero_vals) == 1:
-        fig.add_hline(y=zero_vals[0], line_dash="dot", line_color="blue",
-                      annotation_text="Poziom zerowy", annotation_position="bottom right")
-
-    return fig
-
-
-def create_flow_chart(data: Dict[str, List[Dict[str, Any]]]) -> go.Figure | None:
-    """Wykres przepływu + markery max/min."""
-    if not data["przeplyw"]:
-        return None
-
-    df = pd.DataFrame(data["przeplyw"])
-    return _line_chart(df, "przeplyw_data", "przeplyw", "Przepływ", "Przepływ [m³/s]")
 
 
 # ---------- 3. Główna funkcja do Streamlit -----------------------------------------
 def display_station_charts(measurements: List[Dict[str, Any]]):
-    """Przygotuj dane i wyświetl oba wykresy."""
+    """Przygotuj dane i wyświetl wykres poziomu wody."""
     try:
+        if not measurements:
+            st.warning("Brak danych pomiarowych")
+            return
+            
         data = prepare_chart_data(measurements)
-
-        fig_stan = create_water_level_chart(data)
-        if fig_stan:
-            st.plotly_chart(fig_stan, use_container_width=True)
-        else:
-            st.info("Brak danych o poziomie wody")
+        
+        # Wyświetl wykres poziomu wody
+        try:
+            fig_stan = create_water_level_chart(data)
+            if fig_stan:
+                st.plotly_chart(fig_stan, use_container_width=True)
+            else:
+                st.warning("Brak danych o poziomie wody do wyświetlenia na wykresie")
+        except Exception as e:
+            st.error(f"Błąd podczas tworzenia wykresu poziomu wody: {e}")
 
     except Exception as e:
         st.error(f"Błąd podczas tworzenia wykresów: {e}")
-        st.write("Surowe dane:", measurements)
+        # Pokaż surowe dane tylko w przypadku błędu
+        with st.expander("🔍 Debug - Surowe dane"):
+            st.write(measurements)

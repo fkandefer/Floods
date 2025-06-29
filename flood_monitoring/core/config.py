@@ -8,7 +8,7 @@ from dataclasses import dataclass
 class Settings():
     """Ustawienia aplikacji"""
 
-    # Ustawienia API
+    # API settings
     API_V1_STR: str = "/api/v1"
     PROJECT_NAME: str = "Flood Monitoring System"
 

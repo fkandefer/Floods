@@ -4,10 +4,10 @@ Cache management utilities for the flood monitoring system.
 """
 
 import os
-from datetime import datetime
-from typing import Dict, Any
+import time
+from datetime import datetime, timedelta
+from typing import Dict, List, Any
 import pickle
-import argparse
 from flood_monitoring.core.cache_config import CACHE_SETTINGS
 
 
@@ -51,7 +51,7 @@ class CacheManager:
                     try:
                         os.remove(filepath)
                         removed_count += 1
-                    except Exception:
+                    except:
                         pass
 
         except Exception as e:
@@ -113,7 +113,7 @@ class CacheManager:
                     else:
                         stats['valid_files'] += 1
 
-                except Exception:
+                except:
                     stats['expired_files'] += 1
 
             if file_times:
@@ -180,6 +180,8 @@ class CacheManager:
 
 def main():
     """Command line utility for cache management."""
+    import sys
+    import argparse
 
     parser = argparse.ArgumentParser(
         description='Flood Monitoring Cache Manager')
