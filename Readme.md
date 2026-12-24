@@ -11,7 +11,7 @@ The demo in `docs/` runs entirely in the browser, without a backend or ArcGIS:
 
 * current readings come straight from the public IMGW API,
 * history is stored in this repo as JSON files (`docs/data`),
-* `.github/workflows/pages.yml` runs `scripts/update_data.py` once a day to append new readings, then publishes the site.
+* `.github/workflows/pages.yml` runs `scripts/update_data.py` every 12 hours to append new readings, then publishes the site.
 
 The interface is in English, with a Polish version under the EN/PL switch (or `?lang=pl`).
 

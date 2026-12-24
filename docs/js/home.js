@@ -89,7 +89,7 @@ export function mount(root, ctx) {
     <section class="about"><div>
       <h2>${tr('About the data', 'Skąd są dane')}</h2>
       <div>
-        <p>${tr('Current water levels come from the public IMGW-PIB API. Once a day they are added to the archive in the', 'Bieżące stany wód pochodzą z publicznego API IMGW-PIB. Raz dziennie są dopisywane do archiwum w')} <a href="https://github.com/fkandefer/Floods" rel="noopener">${tr('project repository', 'repozytorium projektu')}</a>${tr(', which feeds the charts.', ', z którego powstają wykresy.')} <span id="home-archive"></span></p>
+        <p>${tr('Current water levels come from the public IMGW-PIB API. Every 12 hours they are added to the archive in the', 'Bieżące stany wód pochodzą z publicznego API IMGW-PIB. Co 12 godzin są dopisywane do archiwum w')} <a href="https://github.com/fkandefer/Floods" rel="noopener">${tr('project repository', 'repozytorium projektu')}</a>${tr(', which feeds the charts.', ', z którego powstają wykresy.')} <span id="home-archive"></span></p>
         <p>${tr('A reading older than 24 hours does not count as current, and the station is shown as “No data”. Some stations have no warning or alarm level, so there is no way to tell whether the water there is dangerously high.', 'Odczyt starszy niż doba nie jest traktowany jako bieżący, a stacja ma wtedy status „Brak danych”. Część stacji nie ma wyznaczonych stanów ostrzegawczego i alarmowego, więc nie da się ocenić, czy poziom wody jest tam groźny.')}</p>
       </div>
     </div></section>`;
