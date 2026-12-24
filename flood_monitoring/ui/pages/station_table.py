@@ -5,7 +5,7 @@ from flood_monitoring.ui.components.map import classify_water_level_status
 import pandas as pd
 import numpy as np
 
-# Dodaj custom CSS dla lepszego wyglądu
+# Custom CSS for a better look
 st.markdown("""
 <style>
 .station-table-header {
@@ -34,7 +34,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Nagłówek strony
+# Page header
 st.markdown("""
 <div class="station-table-header">
     <h1>📊 Tabela Stacji Pomiarowych</h1>
@@ -42,13 +42,13 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Sprawdź dostępność backendu
+# Check that the backend is available
 if not check_backend_health():
     st.error("❌ Backend nie jest dostępny. Upewnij się, że serwer jest uruchomiony.")
     st.info("Backend powinien być dostępny pod adresem: http://localhost:8000")
     st.stop()
 
-# Kontrolki filtrowania
+# Filter controls
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
@@ -63,7 +63,7 @@ with col2:
     )
 
 with col3:
-    # Początkowo pusty filtr województwa - zostanie zaktualizowany po załadowaniu danych
+    # The province filter starts empty and is updated once the data has loaded
     wojewodztwa_options = st.session_state.get('wojewodztwa_options', ["Wszystkie"])
     wojewodztwo_filter = st.selectbox(
         "🏛️ Województwo:",
@@ -83,17 +83,17 @@ try:
         st.warning("⚠️ Brak danych o stacjach dla wybranej daty.")
         st.stop()
 
-    # Przygotuj dane
+    # Prepare the data
     df = pd.DataFrame(stations)
     
-    # Dodaj status wody - naprawiona funkcja
+    # Add the water status - fixed function
     def get_station_status(row):
         station_dict = row.to_dict()
         return classify_water_level_status(station_dict)
     
     df['status_water'] = df.apply(get_station_status, axis=1)
     
-    # Mapuj status na polskie nazwy - naprawione mapowanie
+    # Map the status to Polish names - fixed mapping
     status_texts = []
     status_displays = []
     
@@ -111,7 +111,7 @@ try:
     df['status_text'] = status_texts
     df['status_display'] = status_displays
     
-    # Mapowanie kodów TERYT województw na nazwy
+    # Map TERYT province codes to names
     wojewodztwa_mapping = {
         "02": "Dolnośląskie",
         "04": "Kujawsko-pomorskie", 
@@ -131,7 +131,7 @@ try:
         "32": "Zachodniopomorskie"
     }
     
-    # Konwertuj numery województw na nazwy
+    # Convert province numbers to names
     if 'wojewodztwo' in df.columns:
         wojewodztwa_nazwy = []
         for woj in df['wojewodztwo']:
@@ -141,27 +141,27 @@ try:
                 wojewodztwa_nazwy.append(wojewodztwa_mapping.get(woj, 'Nieznane'))
         df['wojewodztwo'] = wojewodztwa_nazwy
     
-    # Aktualizuj opcje województw w filtrze jeśli to pierwsze ładowanie
+    # Update the province filter options on first load
     if 'wojewodztwa_loaded' not in st.session_state and 'wojewodztwo' in df.columns:
         st.session_state.wojewodztwa_loaded = True
         st.session_state.wojewodztwa_options = ["Wszystkie"] + sorted(df['wojewodztwo'].dropna().unique().tolist())
         st.rerun()
 
-    # Filtruj dane
+    # Filter the data
     filtered_df = df.copy()
     
-    # Filtrowanie po statusie
+    # Filter by status
     if status_filter != "Wszystkie":
         status_map_reverse = {'Alarm': 'high', 'Ostrzeżenie': 'medium', 'Normalny': 'low'}
         filtered_df = filtered_df[filtered_df['status_water'] == status_map_reverse[status_filter]]
     
-    # Filtrowanie po województwie
+    # Filter by province
     if wojewodztwo_filter != "Wszystkie" and 'wojewodztwo' in filtered_df.columns:
         filtered_df = filtered_df[filtered_df['wojewodztwo'] == wojewodztwo_filter]
     
-    # Filtrowanie po wyszukiwaniu - naprawione dla pandas
+    # Filter by search term - fixed for pandas
     if search_term:
-        # Konwertuj kolumny na string przed wyszukiwaniem
+        # Convert columns to strings before searching
         stacja_str = filtered_df['stacja'].astype(str)
         rzeka_str = filtered_df['rzeka'].astype(str)
         
@@ -171,13 +171,13 @@ try:
         )
         filtered_df = filtered_df[search_mask]
 
-    # Statystyki
+    # Statistics
     total_stations = len(filtered_df)
     high_risk = len(filtered_df[filtered_df['status_water'] == 'high'])
     medium_risk = len(filtered_df[filtered_df['status_water'] == 'medium'])
     low_risk = len(filtered_df[filtered_df['status_water'] == 'low'])
 
-    # Wyświetl statystyki
+    # Display the statistics
     col1, col2, col3, col4 = st.columns(4)
     
     with col1:
@@ -218,7 +218,7 @@ try:
 
     st.markdown("---")
 
-    # Przygotuj kolumny do wyświetlenia
+    # Prepare the columns to display
     display_columns = {
         "stacja": "🏛️ Nazwa stacji",
         "rzeka": "🌊 Rzeka", 
@@ -234,11 +234,11 @@ try:
         "zerowy_wskaznik": "📐 Wsk. zerowy [m n.p.m.]"
     }
     
-    # Filtruj kolumny tylko do tych, które istnieją w danych
+    # Keep only the columns that exist in the data
     available_columns = [col for col in display_columns.keys() if col in filtered_df.columns]
     available_columns_dict = {k: v for k, v in display_columns.items() if k in available_columns}
     
-    # Wybierz kolumny do wyświetlenia
+    # Choose the columns to display
     st.markdown("### 📋 Wybierz kolumny do wyświetlenia:")
     selected_columns = st.multiselect(
         "Kolumny:",
@@ -251,14 +251,14 @@ try:
         st.warning("Wybierz przynajmniej jedną kolumnę do wyświetlenia.")
         st.stop()
     
-    # Przygotuj finalny DataFrame
+    # Prepare the final DataFrame
     df_display = filtered_df[selected_columns].copy()
     
-    # Zmień nazwy kolumn
+    # Rename the columns
     column_mapping = {col: available_columns_dict[col] for col in selected_columns}
     df_display = df_display.rename(columns=column_mapping)
     
-    # Sortowanie
+    # Sorting
     st.markdown("### 🔄 Sortowanie:")
     sort_column = st.selectbox(
         "Sortuj według:",
@@ -276,10 +276,10 @@ try:
             ascending=sort_ascending
         )
     
-    # Wyświetl tabelę
+    # Display the table
     st.markdown(f"### 📊 Tabela stacji ({len(df_display)} wyników)")
     
-    # Wyświetl tabelę z lepszym formatowaniem
+    # Display the table with better formatting
     st.dataframe(
         df_display,
         use_container_width=True,
@@ -313,7 +313,7 @@ try:
         }
     )
     
-    # Eksport danych
+    # Data export
     st.markdown("### 💾 Eksport danych:")
     col1, col2 = st.columns(2)
     
@@ -327,12 +327,12 @@ try:
         )
     
     with col2:
-        # Sprawdź czy openpyxl jest dostępny
+        # Check that openpyxl is available
         try:
             import openpyxl
             from io import BytesIO
             
-            # Utwórz buffer dla pliku Excel
+            # Create a buffer for the Excel file
             buffer = BytesIO()
             df_display.to_excel(buffer, index=False, engine='openpyxl')
             buffer.seek(0)
@@ -351,6 +351,6 @@ except Exception as e:
     st.error(f"❌ Wystąpił błąd: {e}")
     st.info("Upewnij się, że backend jest uruchomiony i dostępny.")
     
-    # Pokaż szczegóły błędu w trybie debug
+    # Show error details in debug mode
     with st.expander("🔍 Szczegóły błędu"):
         st.exception(e)

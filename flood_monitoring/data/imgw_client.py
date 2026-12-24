@@ -15,13 +15,13 @@ class ImgwClient:
             response = requests.get(HYDRO_API_URL, headers=headers)
             response.raise_for_status()
         except requests.RequestException as e:
-            print(f"Błąd pobierania danych z IMGW: {e}")
+            print(f"Error fetching data from IMGW: {e}")
             return []
 
         try:
             data = response.json()
         except Exception as e:
-            print(f"Błąd dekodowania JSON: {e}")
+            print(f"Error decoding JSON: {e}")
             return []
 
         return self._parse_data(data)

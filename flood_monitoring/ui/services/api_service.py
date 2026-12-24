@@ -9,27 +9,27 @@ BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
 
 def check_backend_health() -> bool:
-    """Sprawdź czy backend jest dostępny."""
+    """Check that the backend is available."""
     try:
-        resp = requests.get(f"{BACKEND_URL}/health", timeout=10)  # Zwiększony timeout dla Docker
+        resp = requests.get(f"{BACKEND_URL}/health", timeout=10)  # Longer timeout for Docker
         return resp.status_code == 200
     except:
         return False
 
 
-@st.cache_data(ttl=600)  # Zwiększone do 10 minut
+@st.cache_data(ttl=600)  # Increased to 10 minutes
 def get_stations(day: str | None = None) -> List[Dict[str, Any]]:
     """
-    Pobierz listę stacji pomiarowych z cache'owaniem.
-    Parametr `day` w formacie YYYY-MM-DD; domyślnie dzisiejsza data.
-    Cache TTL: 10 minut (dane stacji zmieniają się stosunkowo rzadko)
+    Get the list of stations, with caching.
+    The `day` parameter is in YYYY-MM-DD format; defaults to today.
+    Cache TTL: 10 minutes (station data changes fairly rarely)
     """
     if day is None:
         day = date.today().strftime("%Y-%m-%d")
 
     try:
         resp = requests.get(f"{BACKEND_URL}/stations",
-                            params={"date": day}, timeout=60)  # Zwiększony timeout dla Docker
+                            params={"date": day}, timeout=60)  # Longer timeout for Docker
         resp.raise_for_status()
 
         stations = resp.json()["stations"]
@@ -50,17 +50,17 @@ def get_stations(day: str | None = None) -> List[Dict[str, Any]]:
         return []
 
 
-@st.cache_data(ttl=3600)  # Zwiększone do 1 godziny
+@st.cache_data(ttl=3600)  # Increased to 1 hour
 def get_station_data(kod_stacji: str) -> List[Dict[str, Any]]:
     """
-    Pobierz dane archiwalne stacji z cache'owaniem.
-    Cache TTL: 1 godzina (dane archiwalne zmieniają się rzadziej)
+    Get archived station data, with caching.
+    Cache TTL: 1 hour (archived data changes less often)
     """
     try:
         resp = requests.get(
             f"{BACKEND_URL}/archival",
             params={"kod_stacji": kod_stacji},
-            timeout=120  # Zwiększony timeout dla Docker
+            timeout=120  # Longer timeout for Docker
         )
         resp.raise_for_status()
 
@@ -83,11 +83,11 @@ def get_station_data(kod_stacji: str) -> List[Dict[str, Any]]:
 
 
 def clear_cache():
-    """Wyczyść cache Streamlit dla tego modułu."""
+    """Clear the Streamlit cache for this module."""
     get_stations.clear()
     get_station_data.clear()
     
-    # Wyczyść cache mapy (cache_resource)
+    # Clear the map cache (cache_resource)
     try:
         from flood_monitoring.ui.components.map import create_stations_map
         create_stations_map.clear()
@@ -98,5 +98,5 @@ def clear_cache():
 
 
 def get_cache_info() -> Dict[str, Any]:
-    """Zwróć informacje o stanie cache."""
+    """Return information about the cache state."""
     return st.session_state.get("cache_debug", {})

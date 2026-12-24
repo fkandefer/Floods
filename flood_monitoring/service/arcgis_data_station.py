@@ -90,18 +90,18 @@ class Stations:
 
     def get_unique_stations_for_local_date(self, local_date: datetime) -> List[Dict[str, Any]]:
         """
-        Zwraca unikalne stacje (kod_stacji) dla konkretnej lokalnej daty,
-        uwzględniając konwersję do UTC z cache'owaniem.
+        Returns unique stations (kod_stacji) for a given local date,
+        with conversion to UTC and caching.
         """
-        # Początek i koniec dnia w lokalnym czasie (bez strefy)
+        # Start and end of the day in local time (no time zone)
         start_local = datetime.combine(local_date.date(), time(0, 0))
         end_local = datetime.combine(local_date.date(), time(23, 59, 59))
 
-        # Konwersja do UTC
+        # Convert to UTC
         start_utc = start_local.astimezone(timezone.utc)
         end_utc = end_local.astimezone(timezone.utc)
 
-        # Format daty dla zapytania SQL
+        # Date format for the SQL query
         start_str = start_utc.strftime("%Y-%m-%d %H:%M:%S")
         end_str = end_utc.strftime("%Y-%m-%d %H:%M:%S")
         where_clause = f"data_pomiaru >= DATE '{start_str}' AND data_pomiaru <= DATE '{end_str}'"
@@ -128,7 +128,7 @@ class Stations:
                     unique[kod] = attrs
 
             stations_data = list(unique.values())
-            logger.info(f"Znaleziono {len(stations_data)} unikalnych stacji.")
+            logger.info(f"Found {len(stations_data)} unique stations.")
             
             # Cache the result (TTL from config)
             ttl_hours = CACHE_SETTINGS.get('backend_stations_ttl_hours', 2)
@@ -144,7 +144,7 @@ class Stations:
 
     def get_measurements_by_station_code(self, kod_stacji: str) -> List[Dict[str, Any]]:
         """
-        Pobierz pomiary dla stacji z cache'owaniem.
+        Get readings for a station, with caching.
         """
         if isinstance(kod_stacji, int):
             where_clause = f"kod_stacji = {kod_stacji}"
@@ -170,7 +170,7 @@ class Stations:
             )
 
             measurements = [feature.attributes for feature in result.features]
-            logger.info(f"Znaleziono {len(measurements)} pomiarów dla stacji: {kod_stacji}")
+            logger.info(f"Found {len(measurements)} readings for station: {kod_stacji}")
             
             # Cache the result (TTL from config)
             ttl_hours = CACHE_SETTINGS.get('backend_measurements_ttl_hours', 6)
@@ -221,7 +221,7 @@ class Stations:
 
 
 
-    # Przykład użycia:
+    # Example usage:
 if __name__ == "__main__":
     stations = Stations()
     data = stations.get_unique_stations_for_local_date(datetime(2025, 6, 11))

@@ -1,5 +1,5 @@
 """
-Komponenty do wizualizacji danych
+Data visualisation components
 """
 from typing import Any, Dict, List
 
@@ -9,9 +9,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 
-# ---------- 1. Przygotowanie danych ------------------------------------------------
+# ---------- 1. Data preparation ------------------------------------------------
 def prepare_chart_data(measurements: List[Dict[str, Any]]) -> Dict[str, List[Dict[str, Any]]]:
-    """Rozdziel listę pomiarów na część 'stan' i 'przeplyw' + konwersja czasu."""
+    """Split readings into 'stan' (level) and 'przeplyw' (flow) and convert time."""
     stan_data, przeplyw_data = [], []
 
     for m in measurements:
@@ -19,24 +19,24 @@ def prepare_chart_data(measurements: List[Dict[str, Any]]) -> Dict[str, List[Dic
         if ts is None:
             continue
         
-        # Obsługa różnych formatów daty
+        # Handle different date formats
         try:
             if isinstance(ts, str):
-                # Jeśli to string, spróbuj parsować jako ISO format
+                # If it is a string, try to parse it as ISO
                 dt = pd.to_datetime(ts)
             elif isinstance(ts, (int, float)):
-                # Jeśli to liczba, sprawdź czy to milisekundy czy sekundy
-                if ts > 1e10:  # Prawdopodobnie milisekundy
+                # If it is a number, check whether it is milliseconds or seconds
+                if ts > 1e10:  # Probably milliseconds
                     dt = pd.to_datetime(ts, unit="ms")
-                else:  # Prawdopodobnie sekundy
+                else:  # Probably seconds
                     dt = pd.to_datetime(ts, unit="s")
             else:
                 dt = pd.to_datetime(ts)
         except Exception as e:
-            # Pomijamy nieprawidłowe daty zamiast przerywać
+            # Skip invalid dates instead of stopping
             continue
 
-        # Dodaj dane stanu wody tylko jeśli są niepuste
+        # Add water level data only if not empty
         if m.get("stan_wody") is not None and m["stan_wody"] != "":
             stan_data.append({
                 "stan_data": dt,
@@ -46,7 +46,7 @@ def prepare_chart_data(measurements: List[Dict[str, Any]]) -> Dict[str, List[Dic
                 "zerowy_wskaznik": m.get("zerowy_wskaznik")
             })
 
-        # Dodaj dane przepływu tylko jeśli są niepuste
+        # Add flow data only if not empty
         if m.get("przeplyw") is not None and m["przeplyw"] != "":
             przeplyw_data.append({
                 "przeplyw_data": dt,
@@ -56,16 +56,16 @@ def prepare_chart_data(measurements: List[Dict[str, Any]]) -> Dict[str, List[Dic
     return {"stan": stan_data, "przeplyw": przeplyw_data}
 
 
-# ---------- 2. Funkcje do rysowania ------------------------------------------------
+# ---------- 2. Drawing functions ------------------------------------------------
 def _line_chart(df: pd.DataFrame, x: str, y: str, title: str, y_label: str) -> go.Figure:
-    """Wspólna funkcja: linia + punkty max/min + sortowanie po dacie."""
+    """Shared function: line + max/min points + sorting by date."""
     df = df.sort_values(x)
     fig = px.line(df, x=x, y=y, title=title, labels={x: "Data", y: y_label})
     fig.update_traces(mode="lines")
 
-    # Dodaj maksimum i minimum tylko jeśli mamy więcej niż 1 punkt
+    # Add the maximum and minimum only if there is more than 1 point
     if len(df) > 1:
-        # --- maksimum ---
+        # --- maximum ---
         max_row = df.loc[df[y].idxmax()]
         fig.add_scatter(
             x=[max_row[x]],
@@ -97,32 +97,32 @@ def _line_chart(df: pd.DataFrame, x: str, y: str, title: str, y_label: str) -> g
 
 
 def create_water_level_chart(data: Dict[str, List[Dict[str, Any]]]) -> go.Figure | None:
-    """Wykres poziomu wody + linie alarm/ostrzeżenie, poziom zerowy + markery max/min."""
+    """Water level chart + alarm/warning lines, zero level + max/min markers."""
     try:
         if not data["stan"]:
             return None
 
         df = pd.DataFrame(data["stan"])
         
-        # Sprawdź czy mamy dane (nawet pojedynczy pomiar)
+        # Check that there is data (even a single reading)
         if len(df) < 1:
             return None
 
         fig = _line_chart(df, "stan_data", "stan", "Poziom wody", "Poziom [cm]")
 
-        # --- linia alarmowa ---
+        # --- alarm line ---
         alarm_val = df["alarm"].dropna().unique()
         if len(alarm_val) == 1:
             fig.add_hline(y=alarm_val[0], line_dash="dash", line_color="red",
                           annotation_text="Alarm", annotation_position="top left")
 
-        # --- linia ostrzeżeniowa ---
+        # --- warning line ---
         warn_val = df["ostrzezenie"].dropna().unique()
         if len(warn_val) == 1:
             fig.add_hline(y=warn_val[0], line_dash="dash", line_color="orange",
                           annotation_text="Ostrzeżenie", annotation_position="bottom left")
 
-        # --- linia poziomu zerowego ---
+        # --- zero level line ---
         zero_vals = df["zerowy_wskaznik"].dropna().unique()
         if len(zero_vals) == 1:
             fig.add_hline(y=zero_vals[0], line_dash="dot", line_color="blue",
@@ -130,13 +130,13 @@ def create_water_level_chart(data: Dict[str, List[Dict[str, Any]]]) -> go.Figure
 
         return fig
     except Exception as e:
-        # W przypadku błędu, zwróć None
+        # Return None on error
         return None
 
 
-# ---------- 3. Główna funkcja do Streamlit -----------------------------------------
+# ---------- 3. Main Streamlit function -----------------------------------------
 def display_station_charts(measurements: List[Dict[str, Any]]):
-    """Przygotuj dane i wyświetl wykres poziomu wody."""
+    """Prepare the data and display the water level chart."""
     try:
         if not measurements:
             st.warning("Brak danych pomiarowych")
@@ -144,7 +144,7 @@ def display_station_charts(measurements: List[Dict[str, Any]]):
             
         data = prepare_chart_data(measurements)
         
-        # Wyświetl wykres poziomu wody
+        # Display the water level chart
         try:
             fig_stan = create_water_level_chart(data)
             if fig_stan:
@@ -156,6 +156,6 @@ def display_station_charts(measurements: List[Dict[str, Any]]):
 
     except Exception as e:
         st.error(f"Błąd podczas tworzenia wykresów: {e}")
-        # Pokaż surowe dane tylko w przypadku błędu
+        # Show raw data only on error
         with st.expander("🔍 Debug - Surowe dane"):
             st.write(measurements)

@@ -7,7 +7,7 @@ from flood_monitoring.ui.components.map import create_stations_map, display_map,
 from flood_monitoring.ui.components.charts import display_station_charts
 from flood_monitoring.ui.services.api_service import get_station_data, get_stations, check_backend_health
 
-# Sprawdź dostępność backendu
+# Check that the backend is available
 if not check_backend_health():
     st.error("❌ Backend nie jest dostępny. Upewnij się, że serwer jest uruchomiony.")
     st.info("Backend powinien być dostępny pod adresem: http://localhost:8000")
@@ -18,26 +18,26 @@ with col2:
     selected_date = st.date_input("Wybierz datę pomiaru:", value=date.today())
     selected_date_str = selected_date.strftime("%Y-%m-%d")
     
-    # Dodaj opcję wyłączenia heatmapy dla lepszej wydajności
+    # Option to turn the heatmap off for better performance
     show_heatmap = st.checkbox("Pokaż heatmapę", value=False, help="Wyłącz dla lepszej wydajności")
     
-    # Dodaj opcję wyboru rozdzielczości heatmapy
+    # Option to choose the heatmap resolution
     if show_heatmap:
         heatmap_resolution = st.selectbox(
             "Rozdzielczość heatmapy:",
             options=[100, 150, 200, 250, 300],
-            index=2,  # Domyślnie 200
+            index=2,  # Default 200
             help="Wyższa rozdzielczość = lepsza dokładność, ale wolniejsze ładowanie"
         )
         st.caption(f"📊 Heatmapa: {heatmap_resolution}x{heatmap_resolution} pikseli")
     else:
-        heatmap_resolution = 200  # Domyślna wartość
+        heatmap_resolution = 200  # Default value
     
-    # Dodaj opcję wyboru mapy bazowej
+    # Option to choose the base map
     base_map_style = st.selectbox(
         "Mapa bazowa:",
         options=["default", "satellite"],
-        index=0,  # Domyślnie default
+        index=0,  # Default
         format_func=lambda x: {
             "default": "Standardowa",
             "satellite": "Satelitarna"
@@ -45,14 +45,14 @@ with col2:
         help="Wybierz styl mapy bazowej - 'Satelitarna' pokazuje rzeczywisty obraz terenu"
     )
     
-    # Pokaż informację o wybranej mapie
+    # Show information about the chosen map
     map_info_map = {
         "default": "🗺️ Standardowa mapa",
         "satellite": "🛰️ Mapa satelitarna"
     }
     st.caption(map_info_map[base_map_style])
     
-    # Dodaj opcję filtrowania stacji
+    # Option to filter stations
     show_only_warning = st.checkbox("Tylko ostrzeżenia/alarmy", value=False, help="Pokaż tylko stacje w stanie ostrzegawczym lub alarmowym")
 
 status_legend = [
@@ -77,11 +77,11 @@ legend_html = """
 with col2:
     st.markdown(legend_html, unsafe_allow_html=True)
 
-# st.sidebar.markdown("# Stacje Pomiarowe")
+# st.sidebar.markdown("# Stations")
 
 # with st.sidebar:
-#     with st.expander("⚙️ Zarządzanie Cache", expanded=False):
-#         st.markdown("**Kontrola wydajności:**")
+#     with st.expander("⚙️ Cache management", expanded=False):
+#         st.markdown("**Performance control:**")
 
 #         cache_info = get_cache_info()
 #         if cache_info:
@@ -90,18 +90,18 @@ with col2:
 #                     time.time() - info.get('cached_at', 0)) / 60
 #                 st.metric(
 #                     f"Cache {cache_type}",
-#                     f"{info.get('data_count', 0)} rekordów",
-#                     f"{cache_age_minutes:.1f} min temu"
+#                     f"{info.get('data_count', 0)} records",
+#                     f"{cache_age_minutes:.1f} min ago"
 #                 )
 
 #         col1, col2 = st.columns(2)
 #         with col1:
-#             if st.button("🗑️ Wyczyść cache", help="Wymuś ponowne pobranie danych"):
+#             if st.button("🗑️ Clear cache", help="Force a fresh download"):
 #                 clear_cache()
 #                 st.rerun()
 
 #         with col2:
-#             if st.button("🔄 Odśwież dane", help="Odśwież stronę z czystym cache"):
+#             if st.button("🔄 Refresh data", help="Refresh the page with a clean cache"):
 #                 clear_cache()
 #                 st.cache_data.clear()
 #                 st.rerun()
@@ -143,27 +143,27 @@ try:
             st.metric("🟠 Ostrzeż.", medium_risk)
             st.metric("🟢 Normal.", low_risk)
             
-        # Pokaż wszystkie stacje bez filtrowania
+        # Show all stations without filtering
         filtered_stations = stations_with_status
         
-        # Filtruj stacje jeśli checkbox jest zaznaczony
+        # Filter stations if the checkbox is ticked
         if show_only_warning:
             filtered_stations = [s for s in stations_with_status if s['status'] in ['high', 'medium']]
             
-        # Pokaż informację o filtrowaniu
+        # Show information about filtering
         if show_only_warning:
             st.info(f"Pokazuje tylko stacje w stanie ostrzegawczym/alarmowym ({len(filtered_stations)} z {total_stations})")
 
         st.markdown(f"### 📋 Lista stacji ({len(filtered_stations)})")
 
-        # Dodaj wyszukiwanie stacji w sidebarze
+        # Station search in the sidebar
         station_search = st.text_input(
             "🔍 Szukaj stacji:",
             placeholder="Nazwa stacji lub rzeki",
             key="sidebar_station_search"
         )
         
-        # Filtruj stacje na podstawie wyszukiwania
+        # Filter stations by the search term
         if station_search:
             search_filtered = []
             for station in filtered_stations:
@@ -208,7 +208,7 @@ try:
                         help=button_help,
                         type="secondary" if status != 'high' else "primary"
                     ):
-                        # Reset cache przy wyborze nowej stacji
+                        # Reset the cache when a new station is chosen
                         if 'charts_loaded' in st.session_state:
                             del st.session_state.charts_loaded
                         if 'cached_measurements' in st.session_state:
@@ -225,12 +225,12 @@ try:
         st.title("🌊 Stacje pomiarowe")
         
         try:
-            # Filtruj stacje na mapie jeśli checkbox jest zaznaczony
+            # Filter stations on the map if the checkbox is ticked
             map_stations = stations
             if show_only_warning:
                 map_stations = [s for s in stations if classify_water_level_status(s) in ['high', 'medium']]
             
-            # Pobierz wybraną stację z session_state
+            # Get the selected station from session_state
             selected_station_for_map = st.session_state.get('selected_station', None)
             
             m = create_stations_map(

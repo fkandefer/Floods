@@ -5,6 +5,19 @@ It visualises Polish IMGW water-level data, lets you browse stations on an
 interactive map, and shows historical water-level / flow charts for every
 station.
 
+**Live demo (static version): https://fkandefer.github.io/Floods/**
+
+The demo in `docs/` runs entirely in the browser, without a backend or ArcGIS:
+
+* current readings come straight from the public IMGW API,
+* history is stored in this repo as JSON files (`docs/data`),
+* `.github/workflows/pages.yml` runs `scripts/update_data.py` once a day to append new readings, then publishes the site.
+
+The interface is in English, with a Polish version under the EN/PL switch (or `?lang=pl`).
+
+Run it locally with `python3 -m http.server -d docs` and open http://localhost:8000.
+The rest of this document describes the original FastAPI + Streamlit version.
+
 ---
 
 ## 1 · Technology stack
@@ -74,23 +87,23 @@ After `up`…
 
 ## 4 · Performance Optimizations 🚀
 
-### Cache'owanie:
-- **Dane stacji**: 10 minut cache
-- **Dane archiwalne**: 1 godzina cache  
-- **Mapa**: 5 minut cache
-- **Wykresy**: 30 minut cache
+### Caching:
+- **Station data**: cached for 10 minutes
+- **Archived data**: cached for 1 hour
+- **Map**: cached for 5 minutes
+- **Charts**: cached for 30 minutes
 
-### Optymalizacje mapy:
-- **Heatmapa**: Domyślnie wyłączona dla lepszej wydajności
-- **Rozdzielczość heatmapy**: Konfigurowalna (100-300px)
-- **Lazy loading**: Wykresy ładują się tylko gdy potrzebne
-- **Marker optimization**: Efektywne renderowanie stacji
+### Map optimizations:
+- **Heatmap**: off by default for better performance
+- **Heatmap resolution**: configurable (100-300px)
+- **Lazy loading**: charts load only when needed
+- **Marker optimization**: efficient station rendering
 
 ### Docker optimizations:
-- **Limity pamięci**: Backend 1GB, Frontend 2GB
-- **Health checks**: Automatyczne sprawdzanie stanu
-- **Persistent cache**: Volume dla cache'owania Streamlit
-- **Zwiększone timeouty**: Dłuższe timeouty dla środowiska kontenerowego
+- **Memory limits**: backend 1GB, frontend 2GB
+- **Health checks**: automatic status checks
+- **Persistent cache**: volume for the Streamlit cache
+- **Longer timeouts**: adjusted for containers
 
 ### UI/UX improvements:
 - **Responsive design** with gradient headers and cards

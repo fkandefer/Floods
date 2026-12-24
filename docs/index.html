@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flood Monitoring</title>
+<meta name="description" content="Current river levels in Poland on a map, in a table and on charts. IMGW-PIB gauging stations, warning and alarm levels. Student project.">
+<meta name="theme-color" content="#0d3b4c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="pl_PL">
+<meta property="og:url" content="https://fkandefer.github.io/Floods/">
+<meta property="og:site_name" content="Flood Monitoring">
+<meta property="og:title" content="Flood Monitoring">
+<meta property="og:description" content="Current river levels in Poland on a map, in a table and on charts, based on IMGW-PIB data.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f6480'/%3E%3Cpath d='M16 5c4 5.5 7.5 9.5 7.5 14a7.5 7.5 0 0 1-15 0C8.5 14.5 12 10.5 16 5z' fill='%23fff'/%3E%3C/svg%3E">
+<!-- vendor: Leaflet 1.9.4, d3-delaunay 6.0.4, plotly.js-basic 2.35.2, SheetJS 0.18.5 (loaded on export) -->
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script defer src="vendor/leaflet/leaflet.js"></script>
+<script defer src="vendor/d3-delaunay/d3-delaunay.min.js"></script>
+<script defer src="vendor/plotly/plotly-basic.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<button type="button" class="skip-link" id="skip" data-pl="Przejdź do treści">Skip to content</button>
+
+<header class="topbar">
+  <a class="brand" href="#/">Flood Monitoring</a>
+  <nav id="nav" aria-label="Main navigation" data-pl-label="Główna nawigacja">
+    <a href="#/" data-page="home" data-pl="Teraz">Now</a>
+    <a href="#/map" data-page="map" data-pl="Mapa">Map</a>
+    <a href="#/table" data-page="table" data-pl="Tabela">Table</a>
+  </nav>
+  <div class="langs" role="group" aria-label="Language" data-pl-label="Język">
+    <button type="button" data-lang="en" lang="en" aria-label="English">EN</button>
+    <button type="button" data-lang="pl" lang="pl" aria-label="Polski">PL</button>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+  <noscript><p class="notice">This page requires JavaScript.</p></noscript>
+  <section id="page-home" hidden></section>
+  <section id="page-map" hidden></section>
+  <section id="page-table" hidden></section>
+</main>
+
+<footer>
+  <p><strong data-pl="System Monitorowania Zagrożeń Powodziowych">Flood Monitoring System</strong>, <span data-pl="projekt PAG Python">PAG Python project</span></p>
+  <p><span data-pl="To projekt studencki, a nie oficjalny serwis ostrzegawczy. W razie zagrożenia korzystaj z komunikatów służb i">This is a student project, not an official warning service. In an emergency, follow the authorities and</span> <a href="https://meteo.imgw.pl/" rel="noopener">IMGW-PIB</a>.</p>
+  <p data-pl="Źródłem pochodzenia danych jest Instytut Meteorologii i Gospodarki Wodnej – Państwowy Instytut Badawczy. Dane Instytutu Meteorologii i Gospodarki Wodnej – Państwowego Instytutu Badawczego zostały przetworzone.">The source of the data is the Institute of Meteorology and Water Management – National Research Institute (IMGW-PIB). The data of IMGW-PIB has been processed.</p>
+</footer>
+</body>
+</html>

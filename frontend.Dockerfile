@@ -1,7 +1,7 @@
 FROM python:3.10-slim
 
 WORKDIR /app
-# Zainstaluj zależności systemowe potrzebne do zbudowania arcgis
+# Install system dependencies needed to build arcgis
 RUN apt-get update && apt-get install -y \
     libkrb5-dev \
     gcc \

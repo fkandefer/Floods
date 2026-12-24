@@ -1,12 +1,12 @@
 """
-Główny plik aplikacji Streamlit
+Main Streamlit application file
 """
 # -*- coding: utf-8 -*-
-# @title Strona Główna
+# @title Home Page
 
 import streamlit as st
 
-# Konfiguracja strony dla lepszej wydajności
+# Page configuration for better performance
 st.set_page_config(
     page_title="Flood Monitoring", 
     page_icon="💧", 
@@ -14,19 +14,19 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Optymalizacje wydajności
+# Performance optimisations
 if 'app_initialized' not in st.session_state:
     st.session_state.app_initialized = True
-    # Wyczyść cache przy pierwszym uruchomieniu
+    # Clear the cache on first run
     st.cache_data.clear()
 
 home_page = st.Page("pages/home.py", title="Strona Główna", icon="🏠", default=True)
 map_page = st.Page("pages/hydro_stations.py", title="Mapa Stacji Pomiarowych", icon="🌊")
 table_page = st.Page("pages/station_table.py", title="Tabela Stacji Pomiarowych", icon="📊")
 
-# Budujemy nawigację w sidebarze:
+# Build the sidebar navigation:
 pages = [home_page, map_page, table_page]
 selected = st.navigation(pages)
 
-# Wykonujemy wybraną stronę:
+# Run the selected page:
 selected.run()

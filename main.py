@@ -7,52 +7,52 @@ from arcgis.gis import GIS
 def main():
     imgw = ImgwClient()
     arcgis = ArcgisClient()
-    # Pobranie danych z IMGW
+    # Fetch data from IMGW
     features = imgw.fetch_data()
-    print(f"Liczba pobranych rekordów: {len(features)}")
+    print(f"Records fetched: {len(features)}")
 
-    # Sprawdzenie, czy dane są dostępne do dodania
+    # Check that there is data to add
     if not features:
-        print("Brak danych do dodania.")
+        print("No data to add.")
         return
-    # Sprawdzenie, czy dane są poprawne
+    # Check that the data is valid
     try:
         arcgis.add_features(features)
     except Exception as e:
-        print(f"Wyjątek przy dodawaniu danych: {e}")
+        print(f"Error while adding data: {e}")
 
     # try:
     #     delete_result = arcgis.clear_layer()
-    #     print(f"Wynik usuwania: {delete_result}")
+    #     print(f"Delete result: {delete_result}")
     # except Exception as e:
-    #     print(f"Błąd podczas usuwania danych: {e}")
+    #     print(f"Error while deleting data: {e}")
     #     return
 
     # gis = GIS(ARC_GIS_URL, ARC_GIS_USERNAME, ARC_GIS_PASSWORD)
     # try:
     #     item = gis.content.get(LAYER_ID)
     #     layer = item.layers[0]
-    #     print(f"Znaleziono warstwę: {layer.properties.name}")
+    #     print(f"Layer found: {layer.properties.name}")
     # except Exception as e:
-    #     print(f"Błąd podczas pobierania warstwy: {e}")
+    #     print(f"Error while fetching the layer: {e}")
     #     return
     # try:
     #     features = layer.query(where="1=1", out_fields="*")
-    #     print(f"Liczba rekordów w warstwie: {len(features.features)}")
+    #     print(f"Records in the layer: {len(features.features)}")
     # except Exception as e:
-    #     print(f"Błąd podczas zapytania do warstwy: {e}")
+    #     print(f"Error while querying the layer: {e}")
     #     return
     # try:
     #     df = features.sdf
-    #     print("Dane w formacie DataFrame:")
+    #     print("Data as a DataFrame:")
     #     print(df.head())
     # except Exception as e:
-    #     print(f"Błąd podczas konwersji do DataFrame: {e}")
+    #     print(f"Error while converting to a DataFrame: {e}")
     #     return
     # try:
     #     print(layer.properties.advancedQueryCapabilities.supportsStatistics)
     # except Exception as e:
-    #     print(f"Błąd podczas sprawdzania możliwości statystyk: {e}")
+    #     print(f"Error while checking statistics support: {e}")
     #     return
 
 

@@ -2,8 +2,8 @@ name: Daily ArcGIS Import
 
 on:
   schedule:
-    - cron: '0 6 * * *'  # codziennie o 06:00 UTC
-  workflow_dispatch:      # możliwość ręcznego uruchomienia
+    - cron: '0 6 * * *'  # daily at 06:00 UTC
+  workflow_dispatch:      # allows manual runs
 
 jobs:
   run-script:

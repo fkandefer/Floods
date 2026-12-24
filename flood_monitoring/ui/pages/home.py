@@ -1,7 +1,7 @@
 import streamlit as st
 from datetime import datetime
 
-# Nagłówek z gradientem
+# Gradient header
 st.markdown("""
 <style>
 .main-header {
@@ -31,7 +31,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Główny nagłówek
+# Main header
 st.markdown("""
 <div class="main-header">
     <h1>🌊 System Monitorowania Zagrożeń Powodziowych</h1>
@@ -39,7 +39,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-# Statystyki w czasie rzeczywistym
+# Real-time statistics
 col1, col2, col3, col4 = st.columns(4)
 
 with col1:
@@ -80,7 +80,7 @@ with col4:
 
 st.markdown("---")
 
-# Główne funkcjonalności
+# Main features
 st.markdown("## 🚀 Główne funkcjonalności")
 
 col1, col2 = st.columns(2)
@@ -129,7 +129,7 @@ with col2:
 
 st.markdown("---")
 
-# Jak rozpocząć
+# Getting started
 st.markdown("## 🎯 Jak rozpocząć?")
 
 col1, col2, col3 = st.columns(3)
@@ -163,7 +163,7 @@ with col3:
 
 st.markdown("---")
 
-# Informacje techniczne
+# Technical information
 with st.expander("🔧 Informacje techniczne"):
     st.markdown("""
     ### Architektura systemu
@@ -188,7 +188,7 @@ with st.expander("🔧 Informacje techniczne"):
     - Automatyczne restartowanie
     """)
 
-# Stopka
+# Footer
 st.markdown("---")
 st.markdown("""
 <div style="text-align: center; color: #666; padding: 1rem;">

@@ -1,12 +1,12 @@
 """
-Konfiguracja aplikacji
+Application configuration
 """
 from functools import lru_cache
 from dataclasses import dataclass
 
 @dataclass
 class Settings():
-    """Ustawienia aplikacji"""
+    """Application settings"""
 
     # API settings
     API_V1_STR: str = "/api/v1"
@@ -14,5 +14,5 @@ class Settings():
 
 @lru_cache()
 def get_settings() -> Settings:
-    """Pobierz ustawienia aplikacji"""
+    """Get the application settings"""
     return Settings()

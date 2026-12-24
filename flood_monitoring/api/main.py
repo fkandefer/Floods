@@ -1,5 +1,5 @@
 """
-Główny plik aplikacji FastAPI
+Main FastAPI application file
 """
 import logging
 import os
@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from flood_monitoring.core.config import get_settings
 
-# Konfiguracja loggingu
+# Logging configuration
 log_level = os.getenv("LOG_LEVEL", "INFO")
 logging.basicConfig(
     level=getattr(logging, log_level),
@@ -27,7 +27,7 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(sys.stdout)],
 )
 
-# Ustawienie poziomu logowania dla wszystkich loggerów
+# Set the log level for all loggers
 logging.getLogger("flood_monitoring").setLevel(logging.DEBUG)
 logger = logging.getLogger(__name__)
 
@@ -73,36 +73,36 @@ async def serve_js_file(filename: str):
 
 @app.get("/")
 async def root():
-    """Endpoint główny"""
+    """Root endpoint"""
     logger.info("Received request to root endpoint")
     return {"message": "Flood Monitoring System API"}
 
 @app.get("/health")
 async def health_check():
-    """Endpoint do sprawdzania stanu aplikacji"""
+    """Health check endpoint"""
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
 
-@app.get("/stations", summary="Pobierz unikalne stacje pomiarowe dla konkretnej daty")
-def get_stations_for_date(date: str = Query(..., description="Data w formacie YYYY-MM-DD")):
+@app.get("/stations", summary="Get unique stations for a given date")
+def get_stations_for_date(date: str = Query(..., description="Date in YYYY-MM-DD format")):
     """
-    Zwraca listę unikalnych stacji pomiarowych na podany dzień lokalny (np. 2025-06-05).
+    Returns the unique stations measured on the given local day (e.g. 2025-06-05).
     """
     try:
         dt = datetime.strptime(date, "%Y-%m-%d")
     except ValueError:
-        return {"error": "Niepoprawny format daty. Użyj YYYY-MM-DD."}
+        return {"error": "Invalid date format. Use YYYY-MM-DD."}
 
     stations = Stations()
     data = stations.get_unique_stations_for_local_date(dt)
     return {"count": len(data), "stations": data}
 
 
-@app.get("/archival", summary="Pobierz pomiary archiwalne dla konkretnej stacji")
+@app.get("/archival", summary="Get archived readings for a station")
 def get_measurements_by_station(
-    kod_stacji: str = Query(..., description="Kod stacji pomiarowej"),
+    kod_stacji: str = Query(..., description="Station code"),
 ):
     """
-    Zwraca wszystkie pomiary archiwalne dla konkretnej stacji pomiarowej.
+    Returns all archived readings for the given station.
     """
     stations = Stations()
     data = stations.get_measurements_by_station_code(kod_stacji)
