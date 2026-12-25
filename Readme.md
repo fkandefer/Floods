@@ -24,7 +24,7 @@ The rest of this document describes the original FastAPI + Streamlit version.
 
 | Layer           | Tech                                      | What happens                                |
 | --------------- | ----------------------------------------- | ------------------------------------------- |
-| **Data source** | ArcGIS Online (public Feature Layer View) | Daily import of IMGW measurements           |
+| **Data source** | ArcGIS Online (public Feature Layer View) | Import of IMGW measurements                 |
 | **Backend API** | FastAPI + ArcGIS Python API               | REST endpoints: `/stations`, `/archival`    |
 | **Frontend**    | Streamlit (Python)                        | Map (Folium) + Plotly charts                |
 | **Runtime**     | Docker & Docker Compose                   | One container for backend, one for frontend |
@@ -160,9 +160,9 @@ Full, interactive docs are always at **`/docs`** (Swagger UI).
 
 ## 7 · Data Flow
 
-1. **ArcGIS daily import**
-   – A GitHub Action (`run-import.yml`) runs every morning at 06:00 UTC.
-   – It pulls fresh IMGW data and writes to a **public view layer**.
+1. **ArcGIS import**
+   – `python main.py` pulls fresh IMGW data and writes to a **public view layer**.
+   – It is no longer scheduled; the static version is updated by `pages.yml` instead.
 2. **Backend FastAPI**
    – Reads directly from the ArcGIS FeatureLayer (anonymous access).
    – No local DB needed for read-only endpoints.
